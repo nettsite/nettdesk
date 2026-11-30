@@ -1,6 +1,8 @@
 <?php
 
+use App\Modules\Core\Settings\CompanySettings;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Validate;
@@ -102,15 +104,42 @@ class extends Component
 
     private function renderedHtml(): string
     {
+        $companySettings = app(CompanySettings::class);
+        $logoUrl = $this->companyLogoUrl($companySettings);
+
         $sampleValues = [
             'first_name' => 'Jamie',
             'last_name' => 'Doe',
             'email' => 'jamie@example.test',
             'company' => 'Acme Inc.',
             'unsubscribe_url' => '#',
+            'company_name' => $companySettings->name ?: (string) config('app.name'),
+            'company_logo_url' => $logoUrl,
+            'company_logo' => $logoUrl === ''
+                ? ''
+                : '<img src="'.e($logoUrl).'" alt="'.e($companySettings->name).'" style="max-height:60px;max-width:250px;border:0;">',
         ];
 
         return (new MergeTagRenderer)->render($this->html, $sampleValues);
+    }
+
+    /**
+     * Mirrors InvoiceEmailTemplateService::companyLogoUrl() so the test-send preview
+     * shows the real logo instead of leaving {{company_logo}} as literal text.
+     */
+    private function companyLogoUrl(CompanySettings $companySettings): string
+    {
+        if (filled($companySettings->email_logo_url)) {
+            return $companySettings->email_logo_url;
+        }
+
+        $path = $companySettings->logo_path;
+
+        if (! $path || ! Storage::disk('public')->exists($path)) {
+            return '';
+        }
+
+        return Storage::disk('public')->url($path);
     }
 
     /** @return array<int, MergeTag> */
