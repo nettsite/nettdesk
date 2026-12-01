@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Frequently Asked Questions — Merlin System Guide</title>
+    <title>Frequently Asked Questions — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -20,14 +20,14 @@
 
                 <h2 id="general">General</h2>
 
-                <h3>What is Merlin?</h3>
-                <p>Merlin is an open-source business management application for small businesses. Its core feature is AI-assisted supplier invoice processing: you upload a PDF, DOCX, XLSX, or CSV invoice; Merlin extracts the line items, resolves the supplier, suggests GL account allocations, and posts the transaction — with a human review step when the AI's confidence is below the threshold you set. It also handles sales invoices, recurring invoices, clients, payment terms, a chart of accounts, and financial reports.</p>
+                <h3>What is NettDesk?</h3>
+                <p>NettDesk is an open-source business management application for small businesses. Its core feature is AI-assisted supplier invoice processing: you upload a PDF, DOCX, XLSX, or CSV invoice; NettDesk extracts the line items, resolves the supplier, suggests GL account allocations, and posts the transaction — with a human review step when the AI's confidence is below the threshold you set. It also handles sales invoices, recurring invoices, clients, payment terms, a chart of accounts, and financial reports.</p>
 
-                <h3>Is Merlin free?</h3>
-                <p>Yes. Merlin is free and open-source software (FOSS). You can self-host it at no cost. The only running cost is the Anthropic API usage for invoice extraction — you pay Anthropic directly for the Claude API calls Merlin makes on your behalf. The cost per invoice depends on how many tokens the invoice uses and which Claude model tier answers the extraction request.</p>
+                <h3>Is NettDesk free?</h3>
+                <p>Yes. NettDesk is free and open-source software (FOSS). You can self-host it at no cost. The only running cost is the Anthropic API usage for invoice extraction — you pay Anthropic directly for the Claude API calls NettDesk makes on your behalf. The cost per invoice depends on how many tokens the invoice uses and which Claude model tier answers the extraction request.</p>
 
                 <h3>Do I need to host it myself?</h3>
-                <p>Merlin is self-hosted only — there is no hosted/SaaS offering. You run it like any Laravel application: a web server, a database (MariaDB preferred), PHP 8.4, and optionally a queue worker for background processing. See <a href="installation.html">Installation</a> for the full setup steps.</p>
+                <p>NettDesk is self-hosted only — there is no hosted/SaaS offering. You run it like any Laravel application: a web server, a database (MariaDB preferred), PHP 8.4, and optionally a queue worker for background processing. See <a href="installation.html">Installation</a> for the full setup steps.</p>
 
                 <h3>What does an invoice extraction cost?</h3>
                 <p>Each invoice extraction makes one or two API calls to Claude. The fast model (Haiku) is tried first; the strong model (Sonnet) is only used when the fast result is uncertain or unreconciled. Token usage for each call is logged in <a href="llm-logs.html">LLM Logs</a> so you can monitor costs over time. Anthropic publishes current pricing at their website.</p>
@@ -35,13 +35,13 @@
                 <h2 id="invoice-processing">Invoice processing</h2>
 
                 <h3>Which file formats can I upload?</h3>
-                <p>Merlin accepts PDF, DOCX, XLSX, and CSV. The file-type detection step uses the Magika binary to verify the actual file type rather than relying on the file extension, so a misnamed file is caught before processing begins.</p>
+                <p>NettDesk accepts PDF, DOCX, XLSX, and CSV. The file-type detection step uses the Magika binary to verify the actual file type rather than relying on the file extension, so a misnamed file is caught before processing begins.</p>
 
                 <h3>How accurate is the AI extraction?</h3>
-                <p>Accuracy varies by invoice complexity and layout. Merlin reports a confidence score (0–1) for each extraction. Invoices below the auto-post confidence threshold (default 0.90) go to the review queue so a person can check the line items before posting. You can raise or lower this threshold in <a href="purchasing-settings.html">Purchasing Settings</a>.</p>
+                <p>Accuracy varies by invoice complexity and layout. NettDesk reports a confidence score (0–1) for each extraction. Invoices below the auto-post confidence threshold (default 0.90) go to the review queue so a person can check the line items before posting. You can raise or lower this threshold in <a href="purchasing-settings.html">Purchasing Settings</a>.</p>
 
                 <h3>Does every invoice need human review?</h3>
-                <p>Not necessarily. When the confidence score is above your auto-post threshold and a matching posting rule fires, Merlin can post an invoice automatically without any manual intervention. For recurring invoices from suppliers you have posted before, the pattern-based matching often keeps invoices off the review queue entirely.</p>
+                <p>Not necessarily. When the confidence score is above your auto-post threshold and a matching posting rule fires, NettDesk can post an invoice automatically without any manual intervention. For recurring invoices from suppliers you have posted before, the pattern-based matching often keeps invoices off the review queue entirely.</p>
 
                 <h3>What happens when a supplier is not recognised?</h3>
                 <p>The pipeline first tries to match on tax number, then on name similarity. If no match is found it creates a new supplier in <code>pending</code> status. You can then review and approve the pending supplier on the <a href="suppliers.html">Suppliers</a> page. Future invoices from that supplier will match against the now-approved record.</p>
@@ -49,7 +49,7 @@
                 <h3>Can I reprocess a failed invoice?</h3>
                 <p>Yes. Open the invoice on the <a href="purchase-invoices.html">Purchase Invoices</a> page and use the Reprocess action. This deletes any existing extracted lines and reruns the full pipeline from the beginning. Reprocessing requires the <code>can-reprocess-invoices</code> permission.</p>
 
-                <h3>Can Merlin pick up invoices from a folder automatically?</h3>
+                <h3>Can NettDesk pick up invoices from a folder automatically?</h3>
                 <p>Yes. Run <code>php artisan invoices:watch</code> and drop files into the watch folder (configured via <code>INVOICE_WATCH_DIR</code>). The command polls the folder every <code>INVOICE_WATCH_INTERVAL</code> seconds and ingests any new files it finds. See <a href="configuration.html#invoice-watch-folder">Configuration — Invoice watch folder</a>.</p>
 
                 <h2 id="accounting">Accounting</h2>
@@ -57,11 +57,11 @@
                 <h3>Can I change the chart of accounts?</h3>
                 <p>Yes. The seeded chart is a starting point, not a fixed structure. You can add, edit, or deactivate accounts, account groups, and account types on the <a href="chart-of-accounts.html">Chart of Accounts</a> and <a href="account-groups.html">Account Groups</a> pages. Accounts marked as system accounts have restrictions on deletion — see <a href="chart-of-accounts.html">Chart of Accounts</a> for details.</p>
 
-                <h3>Does Merlin handle VAT and GST?</h3>
-                <p>Yes. The default tax rate and the label shown for it (VAT, GST, etc.) are both configurable in <a href="purchasing-settings.html">Purchasing Settings</a>. On purchase invoices, Merlin stores amounts exclusive of tax and derives the tax amount separately. If the supplier's invoice shows VAT-inclusive line totals, Merlin back-calculates the ex-VAT base so the stored gross matches the printed invoice to the cent.</p>
+                <h3>Does NettDesk handle VAT and GST?</h3>
+                <p>Yes. The default tax rate and the label shown for it (VAT, GST, etc.) are both configurable in <a href="purchasing-settings.html">Purchasing Settings</a>. On purchase invoices, NettDesk stores amounts exclusive of tax and derives the tax amount separately. If the supplier's invoice shows VAT-inclusive line totals, NettDesk back-calculates the ex-VAT base so the stored gross matches the printed invoice to the cent.</p>
 
-                <h3>What financial year does Merlin use?</h3>
-                <p>Merlin's financial year is defined by the <code>financial_year_start_month</code> setting in <a href="general-settings.html">General Settings</a>. Set this to the first month of your fiscal year (for example, <code>3</code> for a March–February year). Reports default to the current financial year's date range. See <a href="reports.html">Reports</a>.</p>
+                <h3>What financial year does NettDesk use?</h3>
+                <p>NettDesk's financial year is defined by the <code>financial_year_start_month</code> setting in <a href="general-settings.html">General Settings</a>. Set this to the first month of your fiscal year (for example, <code>3</code> for a March–February year). Reports default to the current financial year's date range. See <a href="reports.html">Reports</a>.</p>
 
                 <h3>Can I use a currency other than South African Rand?</h3>
                 <p>Yes. The base currency and locale are both configurable in <a href="general-settings.html">General Settings</a>. The defaults are <code>ZAR</code> and <code>en_ZA</code>, but any ISO 4217 currency code is accepted. Invoices in foreign currencies are converted to the base currency using daily exchange rates fetched from ExchangeRate-API (requires <code>EXCHANGERATE_API_KEY</code> in <code>.env</code>).</p>
@@ -72,10 +72,10 @@
                 <p>A recurring invoice is a template — it defines the client, line items, frequency, and billing day. Generation is not scheduled automatically; an administrator runs <code>php artisan billing:generate-recurring</code>, which checks whether any active recurring invoices are due and generates a full sales invoice for each one. If the <code>auto_send</code> flag is set, the generated invoice is emailed to the client automatically. See <a href="recurring-invoices.html">Recurring Invoices</a>.</p>
 
                 <h3>How are due dates calculated?</h3>
-                <p>Payment terms define the rule used to calculate a due date from an invoice date. Merlin supports six rules, including "N days after invoice date", "the Nth of the following month", and "first business day of the following month". See <a href="payment-terms.html">Payment Terms</a> for the full list.</p>
+                <p>Payment terms define the rule used to calculate a due date from an invoice date. NettDesk supports six rules, including "N days after invoice date", "the Nth of the following month", and "first business day of the following month". See <a href="payment-terms.html">Payment Terms</a> for the full list.</p>
 
                 <h3>How do I email a sales invoice to a client?</h3>
-                <p>Open the invoice on the <a href="sales-invoices.html">Sales Invoices</a> page and use the Send action. Merlin renders the Unlayer email template selected in <a href="billing-settings.html">Billing Settings</a> with the invoice details merged in, then sends it via the configured mail driver. The Send action requires the <code>can-send-sales-invoices</code> permission.</p>
+                <p>Open the invoice on the <a href="sales-invoices.html">Sales Invoices</a> page and use the Send action. NettDesk renders the Unlayer email template selected in <a href="billing-settings.html">Billing Settings</a> with the invoice details merged in, then sends it via the configured mail driver. The Send action requires the <code>can-send-sales-invoices</code> permission.</p>
 
                 <h3>Can I customise the invoice email?</h3>
                 <p>Yes. Invoice emails use Unlayer drag-and-drop templates rather than hard-coded Blade views. Go to <strong>Emails &rsaquo; Templates</strong> to create or edit a template, then select it as the invoice email template in <a href="billing-settings.html">Billing Settings</a>. See <a href="email.html">Email (NettMail)</a> for the full workflow.</p>
@@ -86,13 +86,13 @@
                 <p>Uploaded files are stored via Spatie MediaLibrary on the <code>source_document</code> collection of each <code>Document</code> record. By default this is the <code>storage/app</code> directory on your server — files are never placed in the publicly accessible web root. The file URL is accessible to authorised users through the application, not directly via the web server.</p>
 
                 <h3>Is there an audit trail?</h3>
-                <p>Yes. Merlin uses <code>spatie/laravel-activitylog</code> to record changes on all key models. Every document status transition is recorded with the user who made the change and the timestamp. You can view the activity log entries for a document directly on the purchase invoice detail panel.</p>
+                <p>Yes. NettDesk uses <code>spatie/laravel-activitylog</code> to record changes on all key models. Every document status transition is recorded with the user who made the change and the timestamp. You can view the activity log entries for a document directly on the purchase invoice detail panel.</p>
 
                 <h3>How do I protect my <code>.env</code> file and <code>APP_KEY</code>?</h3>
                 <p>The <code>.env</code> file contains your API keys, database credentials, and the <code>APP_KEY</code> used to encrypt data and sign sessions. Never commit it to version control — the repository's <code>.gitignore</code> excludes it by default. If <code>APP_KEY</code> is ever exposed, rotate it immediately with <code>php artisan key:generate</code> and note that this invalidates all existing encrypted data, cookies, and active sessions. See <a href="installation.html">Installation</a> for the initial key generation step.</p>
 
                 <h3>How does the permissions system work?</h3>
-                <p>Merlin uses <code>spatie/laravel-permission</code>. Permissions are defined in migrations and are the stable code contract — the application always checks <code>$user->can('permission-name')</code>. Roles are user-configurable in the UI at <a href="roles-permissions.html">Settings &rsaquo; Roles</a>; a role is simply a named bundle of permissions. The seeded <strong>Administrator</strong> role receives all permissions. You can create additional roles with whatever subset of permissions your team members need. See <a href="roles-permissions.html">Roles &amp; Permissions</a> for the full permission list.</p>
+                <p>NettDesk uses <code>spatie/laravel-permission</code>. Permissions are defined in migrations and are the stable code contract — the application always checks <code>$user->can('permission-name')</code>. Roles are user-configurable in the UI at <a href="roles-permissions.html">Settings &rsaquo; Roles</a>; a role is simply a named bundle of permissions. The seeded <strong>Administrator</strong> role receives all permissions. You can create additional roles with whatever subset of permissions your team members need. See <a href="roles-permissions.html">Roles &amp; Permissions</a> for the full permission list.</p>
 
                 <h3>Can I restrict which users can post invoices?</h3>
                 <p>Yes. The invoice workflow permissions — <code>can-review-invoices</code>, <code>can-authorise-invoices</code>, and <code>can-post-invoices</code> — are separate and can be assigned independently. A user who can review invoices does not automatically have the ability to post them. Assign the right combination to each role to match your approval workflow. See <a href="roles-permissions.html">Roles &amp; Permissions — Workflow permissions</a>.</p>

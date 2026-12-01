@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Seeding Reference Data — Merlin System Guide</title>
+    <title>Seeding Reference Data — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,10 +16,10 @@
         <main id="docs-content">
             <article>
                 <h1>Seeding Reference Data</h1>
-                <p>After running migrations, Merlin's database is structurally correct but empty. Several pieces of reference data must exist before the application is usable: roles, a chart of accounts, payment terms, an initial administrator account, and the billing defaults that invoicing depends on. Merlin ships with seven seeders that create this data.</p>
+                <p>After running migrations, NettDesk's database is structurally correct but empty. Several pieces of reference data must exist before the application is usable: roles, a chart of accounts, payment terms, an initial administrator account, and the billing defaults that invoicing depends on. NettDesk ships with seven seeders that create this data.</p>
 
                 <h2 id="why-seed">Why seed</h2>
-                <p>Merlin's permission system, chart of accounts, and payment term calculations all depend on reference rows that cannot be inferred from the application code alone. Without these rows, users cannot log in, invoices have nowhere to post to, and due-date calculations have no terms to reference. Seeding is a required step after a fresh installation, not an optional one.</p>
+                <p>NettDesk's permission system, chart of accounts, and payment term calculations all depend on reference rows that cannot be inferred from the application code alone. Without these rows, users cannot log in, invoices have nowhere to post to, and due-date calculations have no terms to reference. Seeding is a required step after a fresh installation, not an optional one.</p>
 
                 <h2 id="available-seeders">Available seeders</h2>
                 <p>There are seven seeders, each responsible for one area of reference data:</p>

@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Configuration — Merlin System Guide</title>
+    <title>Configuration — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,7 +16,7 @@
         <main id="docs-content">
             <article>
                 <h1>Configuration</h1>
-                <p>Almost all of Merlin's runtime behaviour is controlled through environment variables in the <code>.env</code> file. The <code>config/</code> directory contains PHP files that read those variables using the <code>env()</code> helper; application code then reads settings through the <code>config()</code> helper rather than touching <code>.env</code> directly. Additional user-editable settings are stored in the database and managed through the Settings pages in the UI.</p>
+                <p>Almost all of NettDesk's runtime behaviour is controlled through environment variables in the <code>.env</code> file. The <code>config/</code> directory contains PHP files that read those variables using the <code>env()</code> helper; application code then reads settings through the <code>config()</code> helper rather than touching <code>.env</code> directly. Additional user-editable settings are stored in the database and managed through the Settings pages in the UI.</p>
 
                 <h2 id="environment-variables">Environment variables</h2>
                 <p>Copy <code>.env.example</code> to <code>.env</code> and fill in the values for your environment. The sections below describe the most important variables by category.</p>
@@ -77,7 +77,7 @@
                 <p>With <code>QUEUE_CONNECTION=sync</code>, queued jobs run immediately in the same process with no worker needed. This is the correct setting for local development. If you switch to the <code>database</code> driver without running a queue worker, jobs will be silently queued but never processed. See <a href="troubleshooting.html#queued-jobs-never-run">Troubleshooting — Queued jobs never run</a>.</p>
 
                 <h2 id="configuration-files">Configuration files</h2>
-                <p>In addition to environment variables, Merlin ships with several PHP configuration files in the <code>config/</code> directory:</p>
+                <p>In addition to environment variables, NettDesk ships with several PHP configuration files in the <code>config/</code> directory:</p>
                 <table>
                     <thead><tr><th>File</th><th>What it holds</th></tr></thead>
                     <tbody>
@@ -85,15 +85,15 @@
                         <tr><td><code>config/currency.php</code></td><td>Exchange rate API key and cache TTL (86 400 s)</td></tr>
                         <tr><td><code>config/party.php</code></td><td>Business types, relationship types (supplier, client), contact roles, and address types</td></tr>
                         <tr><td><code>config/paperdoc.php</code></td><td>Settings for the paperdoc document-parsing library</td></tr>
-                        <tr><td><code>config/nettmail.php</code></td><td><code>NETTMAIL_*</code> driver and SMTP/provider settings; <code>nettmail.layout</code> is set to <code>layout.app</code> so NettMail admin pages render inside Merlin's own layout</td></tr>
+                        <tr><td><code>config/nettmail.php</code></td><td><code>NETTMAIL_*</code> driver and SMTP/provider settings; <code>nettmail.layout</code> is set to <code>layout.app</code> so NettMail admin pages render inside NettDesk's own layout</td></tr>
                     </tbody>
                 </table>
                 <p>Business-editable values such as default tax rates, confidence thresholds, and default accounts are stored in the database via the Settings system rather than in these files. See <a href="settings.html">Settings</a> and the individual settings pages under Administration.</p>
 
                 <h2 id="model-health-and-fallback">Model health and fallback</h2>
-                <p>Merlin has two distinct mechanisms for handling Claude model problems. Do not confuse them — they address different failure modes.</p>
+                <p>NettDesk has two distinct mechanisms for handling Claude model problems. Do not confuse them — they address different failure modes.</p>
 
-                <p><strong>Quality fallback (output-based).</strong> On every invoice extraction, Merlin first calls the fast model (<code>ANTHROPIC_MODEL_FAST</code>, typically Haiku). If the response is invalid JSON, the extracted line totals do not reconcile to the invoice total, or the confidence score is below <code>fallback_confidence</code> (default 0.80, configurable in Settings &rsaquo; Purchasing), the entire extraction is retried using the strong model (<code>ANTHROPIC_MODEL</code>, typically Sonnet). This is a quality control mechanism that runs on every invoice and is completely independent of model availability.</p>
+                <p><strong>Quality fallback (output-based).</strong> On every invoice extraction, NettDesk first calls the fast model (<code>ANTHROPIC_MODEL_FAST</code>, typically Haiku). If the response is invalid JSON, the extracted line totals do not reconcile to the invoice total, or the confidence score is below <code>fallback_confidence</code> (default 0.80, configurable in Settings &rsaquo; Purchasing), the entire extraction is retried using the strong model (<code>ANTHROPIC_MODEL</code>, typically Sonnet). This is a quality control mechanism that runs on every invoice and is completely independent of model availability.</p>
 
                 <p><strong>Model retirement ladder (availability-based).</strong> The <code>ModelHealthService</code> handles the case where a model ID has been retired by Anthropic and returns a <code>404 not_found_error</code>. When this happens:</p>
                 <ol>

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Merlin docs scaffolder.
+ * NettDesk docs scaffolder.
  *
  * Stamps out one HTML file per page from a shared shell, with the correct
  * heading structure (and slugified ids) already in place. Run from the docs/
@@ -35,7 +35,7 @@ function slugify(string $text): string
 $pages = [
     // ---- Getting Started ----
     'index.html' => ['Introduction', [
-        [2, 'What is Merlin'],
+        [2, 'What is NettDesk'],
         [2, 'Key features'],
         [2, 'How invoice automation works'],
         [2, 'Technology stack'],
@@ -313,7 +313,7 @@ function renderPage(string $title, array $headings): string
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{$title} — Merlin Docs</title>
+    <title>{$title} — NettDesk Docs</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">

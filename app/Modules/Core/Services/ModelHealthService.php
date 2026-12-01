@@ -99,7 +99,7 @@ class ModelHealthService
             : 'No fallback model is available — invoice extraction is FAILING.';
 
         $this->alert(
-            "Merlin: Anthropic model `{$model}` unavailable",
+            "NettDesk: Anthropic model `{$model}` unavailable",
             "Model `{$model}` returned not_found_error:\n  {$reason}\n\n".
             "{$fallbackLine}\n\n".
             'Choose a replacement and update ANTHROPIC_MODEL / ANTHROPIC_MODEL_FAST / '.

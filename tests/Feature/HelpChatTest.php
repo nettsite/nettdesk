@@ -97,7 +97,7 @@ it('shows a fallback message when the API fails', function (): void {
 
     $component = Livewire::actingAs($user)
         ->test('pages.help.index')
-        ->set('input', 'What is Merlin?')
+        ->set('input', 'What is NettDesk?')
         ->call('send');
 
     $messages = $component->get('messages');

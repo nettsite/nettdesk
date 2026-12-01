@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Merlin user guide — navigation + chrome
+   NettDesk user guide — navigation + chrome
    ========================================================================== */
 
 const REPO_URL = 'https://github.com/nettsite/merlin';
@@ -8,7 +8,7 @@ const NAV = [
     {
         group: 'Getting Started',
         pages: [
-            { file: 'index.html', title: 'Welcome to Merlin' },
+            { file: 'index.html', title: 'Welcome to NettDesk' },
             { file: 'notifications.html', title: 'Alerts & Notifications' },
         ],
     },
@@ -85,7 +85,7 @@ function buildHeader() {
         <button class="sidebar-toggle" aria-label="Toggle navigation" title="Menu">☰</button>
         <a class="brand" href="index.html">
             <img src="../logo.svg" alt="" onerror="this.style.display='none'">
-            <span>Merlin User Guide</span>
+            <span>NettDesk User Guide</span>
         </a>
         <span class="header-spacer"></span>
         <a class="header-link" href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a>
@@ -210,7 +210,7 @@ function buildFooter() {
     const footer = document.createElement('footer');
     footer.id = 'docs-footer';
     footer.innerHTML = `
-        <span>Merlin — open-source business management for small businesses.</span>
+        <span>NettDesk — open-source business management for small businesses.</span>
         <span><a href="${REPO_URL}" target="_blank" rel="noopener">github.com/nettsite/merlin</a></span>
     `;
     document.getElementById('docs-shell')?.appendChild(footer);

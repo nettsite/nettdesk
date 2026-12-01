@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Automatic Posting — Merlin User Guide</title>
+    <title>Automatic Posting — NettDesk User Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -15,17 +15,17 @@
         <main id="docs-content">
             <article>
                 <h1>Automatic Posting</h1>
-                <p>Posting rules let you tell Merlin to process certain invoices automatically — no review needed. Once a rule is set up, invoices that match it are read, extracted, and posted to your accounts without anyone needing to touch them.</p>
+                <p>Posting rules let you tell NettDesk to process certain invoices automatically — no review needed. Once a rule is set up, invoices that match it are read, extracted, and posted to your accounts without anyone needing to touch them.</p>
                 <p>This is most useful for regular, predictable invoices: monthly subscriptions, recurring utility bills, or any supplier whose invoices always follow the same pattern.</p>
 
                 <h2 id="how-rules-work">How rules work</h2>
-                <p>When Merlin finishes reading an invoice, it checks whether any active posting rules match. A rule matches when:</p>
+                <p>When NettDesk finishes reading an invoice, it checks whether any active posting rules match. A rule matches when:</p>
                 <ul>
                     <li>The supplier matches (if the rule is set to a specific supplier), and</li>
                     <li>All the conditions you set are met (total amount, confidence level, line item keywords), and</li>
-                    <li>Merlin's confidence in the extraction is above the threshold in <a href="settings.html">Purchasing Settings</a>.</li>
+                    <li>NettDesk's confidence in the extraction is above the threshold in <a href="settings.html">Purchasing Settings</a>.</li>
                 </ul>
-                <p>When a rule matches, Merlin carries out the actions you configured — which can include automatically approving the invoice and posting it.</p>
+                <p>When a rule matches, NettDesk carries out the actions you configured — which can include automatically approving the invoice and posting it.</p>
 
                 <h2 id="setting-up-a-rule">Setting up a rule</h2>
                 <ol>
@@ -43,7 +43,7 @@
                 <table>
                     <thead><tr><th>Condition</th><th>What it does</th></tr></thead>
                     <tbody>
-                        <tr><td>Minimum confidence</td><td>The rule only fires if Merlin's confidence score for the extraction is at or above this number. Set higher to be more cautious; lower to be more permissive.</td></tr>
+                        <tr><td>Minimum confidence</td><td>The rule only fires if NettDesk's confidence score for the extraction is at or above this number. Set higher to be more cautious; lower to be more permissive.</td></tr>
                         <tr><td>Total range (minimum)</td><td>The invoice total must be at least this amount.</td></tr>
                         <tr><td>Total range (maximum)</td><td>The invoice total must be no more than this amount.</td></tr>
                         <tr><td>Line description contains</td><td>At least one line item description must contain this text. Useful for matching invoices by what they're for.</td></tr>
@@ -55,8 +55,8 @@
                 <table>
                     <thead><tr><th>Action</th><th>What it does</th></tr></thead>
                     <tbody>
-                        <tr><td>Auto-approve</td><td>Merlin approves the invoice automatically without anyone clicking Approve.</td></tr>
-                        <tr><td>Auto-post</td><td>Merlin posts the invoice to your accounts automatically. Most rules will have this turned on.</td></tr>
+                        <tr><td>Auto-approve</td><td>NettDesk approves the invoice automatically without anyone clicking Approve.</td></tr>
+                        <tr><td>Auto-post</td><td>NettDesk posts the invoice to your accounts automatically. Most rules will have this turned on.</td></tr>
                     </tbody>
                 </table>
 
@@ -66,11 +66,11 @@
                     <li>Is the rule set to Active?</li>
                     <li>Does the supplier on recent invoices match the supplier set on the rule?</li>
                     <li>Is the total within any range conditions you set?</li>
-                    <li>Is Merlin's confidence on recent invoices above the minimum confidence on the rule? (You can check this in <a href="purchase-invoices.html">Purchase Invoices</a> by looking at the confidence shown on each invoice.)</li>
+                    <li>Is NettDesk's confidence on recent invoices above the minimum confidence on the rule? (You can check this in <a href="purchase-invoices.html">Purchase Invoices</a> by looking at the confidence shown on each invoice.)</li>
                 </ul>
 
                 <h2 id="pattern-matching">Pattern matching for repeat invoices</h2>
-                <p>Beyond rule conditions, Merlin also checks whether a new invoice from a supplier closely matches their most recently posted invoice — similar amounts and similar line descriptions. If it matches well enough, Merlin treats that as additional confidence to post automatically, even without a posting rule.</p>
+                <p>Beyond rule conditions, NettDesk also checks whether a new invoice from a supplier closely matches their most recently posted invoice — similar amounts and similar line descriptions. If it matches well enough, NettDesk treats that as additional confidence to post automatically, even without a posting rule.</p>
                 <p>The tolerance for "close enough" is set in <a href="settings.html">Purchasing Settings</a>.</p>
             </article>
         </main>

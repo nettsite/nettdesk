@@ -581,7 +581,7 @@ new #[Layout('components.layout.app')] class extends Component
                         <flux:field>
                             <flux:label>Email Logo URL</flux:label>
                             <flux:input type="url" wire:model="emailLogoUrl" placeholder="https://company.co.za/logo.png" />
-                            <flux:description>Public web address of your logo for emails. Needed when Merlin is not reachable from the internet; leave blank to use the uploaded logo.</flux:description>
+                            <flux:description>Public web address of your logo for emails. Needed when NettDesk is not reachable from the internet; leave blank to use the uploaded logo.</flux:description>
                             <flux:error name="emailLogoUrl" />
                         </flux:field>
                     </div>

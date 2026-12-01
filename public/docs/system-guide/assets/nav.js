@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Merlin documentation — navigation + chrome
+   NettDesk documentation — navigation + chrome
    Single source of truth for the sidebar. Builds the header, sidebar, footer,
    prev/next links, and the scroll-spy "On this page" TOC at runtime so each
    page file contains ONLY its content. No build step, no fetch (works on
@@ -124,7 +124,7 @@ function buildHeader() {
         <button class="sidebar-toggle" aria-label="Toggle navigation" title="Menu">☰</button>
         <a class="brand" href="index.html">
             <img src="../public/logo.svg" alt="" onerror="this.style.display='none'">
-            <span>Merlin System Guide</span>
+            <span>NettDesk System Guide</span>
         </a>
         <span class="header-spacer"></span>
         <a class="header-link" href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a>
@@ -250,7 +250,7 @@ function buildFooter() {
     const footer = document.createElement('footer');
     footer.id = 'docs-footer';
     footer.innerHTML = `
-        <span>Merlin — open-source business management for small businesses.</span>
+        <span>NettDesk — open-source business management for small businesses.</span>
         <span><a href="${REPO_URL}" target="_blank" rel="noopener">github.com/nettsite/merlin</a></span>
     `;
     document.getElementById('docs-shell')?.appendChild(footer);

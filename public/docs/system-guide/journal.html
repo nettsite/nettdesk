@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>The Ledger &amp; Manual Journals — Merlin System Guide</title>
+    <title>The Ledger &amp; Manual Journals — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,10 +16,10 @@
         <main id="docs-content">
             <article>
                 <h1>The Ledger &amp; Manual Journals</h1>
-                <p>Merlin has no journal table. <code>postings</code> is a SQL view — a <code>UNION ALL</code> of one branch per posting source (sales invoice, purchase invoice, credit note, payment, manual journal) — read live from <code>documents</code>/<code>document_lines</code>. Every figure on the Income Statement, Balance Sheet, Trial Balance, and an individual account's transaction view is a query against this view. Nothing writes to it; there is nothing to keep in sync.</p>
+                <p>NettDesk has no journal table. <code>postings</code> is a SQL view — a <code>UNION ALL</code> of one branch per posting source (sales invoice, purchase invoice, credit note, payment, manual journal) — read live from <code>documents</code>/<code>document_lines</code>. Every figure on the Income Statement, Balance Sheet, Trial Balance, and an individual account's transaction view is a query against this view. Nothing writes to it; there is nothing to keep in sync.</p>
 
                 <h2 id="why-a-view-not-a-table">Why a view, not a table</h2>
-                <p>An earlier version of Merlin posted to physical <code>journal_entries</code>/<code>journal_lines</code> tables at write time. That design was replaced: a written ledger and the documents it's derived from can drift apart if a write-time posting step is missed, skipped, or buggy for one document type but not another. A view has no such failure mode — a document appears in it (or doesn't) purely by virtue of its own current status and account columns, recomputed on every query. There is no posting step to forget to call.</p>
+                <p>An earlier version of NettDesk posted to physical <code>journal_entries</code>/<code>journal_lines</code> tables at write time. That design was replaced: a written ledger and the documents it's derived from can drift apart if a write-time posting step is missed, skipped, or buggy for one document type but not another. A view has no such failure mode — a document appears in it (or doesn't) purely by virtue of its own current status and account columns, recomputed on every query. There is no posting step to forget to call.</p>
 
                 <h2 id="how-a-document-gets-into-the-ledger">How a document gets into the ledger</h2>
                 <p>A document is "in the ledger" once its status is issued (see <a href="document-lifecycle.html">Document Lifecycle</a>) and its accounts are configured — a sales invoice from <em>sent</em> onward, a purchase invoice from <em>posted</em> onward, a credit note from <em>issued</em> onward, a manual journal once <em>posted</em>. Each posting branch requires the relevant account column (<code>receivable_account_id</code>, <code>payable_account_id</code>, <code>contra_account_id</code>, <code>tax_account_id</code>) and, for invoices and credit notes, every line coded — one uncoded line hides the whole document from the ledger, not just that line, so a half-allocated invoice never shows a partial, misleading balance.</p>

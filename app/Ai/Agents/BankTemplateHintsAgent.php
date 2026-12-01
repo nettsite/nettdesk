@@ -17,6 +17,6 @@ class BankTemplateHintsAgent implements Agent
 
     public function instructions(): Stringable|string
     {
-        return 'You are Merlin\'s bank template hints assistant. Follow the instructions given in the prompt exactly.';
+        return 'You are NettDesk\'s bank template hints assistant. Follow the instructions given in the prompt exactly.';
     }
 }

@@ -78,7 +78,7 @@ return [
     'nav_group' => env('NETTMAIL_NAV_GROUP', 'NettMail'),
 
     /*
-     * Render NettMail admin pages inside Merlin's own layout.
+     * Render NettMail admin pages inside NettDesk's own layout.
      */
     'layout' => env('NETTMAIL_LAYOUT', 'layout.app'),
 

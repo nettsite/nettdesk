@@ -13,6 +13,6 @@
         <path d="M16 7 L17.6 14.4 L25 16 L17.6 17.6 L16 25 L14.4 17.6 L7 16 L14.4 14.4 Z" fill="{{ $accent }}" />
     </svg>
     @if($wordmark)
-        <span style="font-family:'Inter',system-ui,sans-serif;font-weight:700;letter-spacing:-0.025em;line-height:1;font-size:{{ $fontSize }}px;color:{{ $color }};">Merlin</span>
+        <span style="font-family:'Inter',system-ui,sans-serif;font-weight:700;letter-spacing:-0.025em;line-height:1;font-size:{{ $fontSize }}px;color:{{ $color }};">NettDesk</span>
     @endif
 </span>

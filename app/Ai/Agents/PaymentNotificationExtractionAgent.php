@@ -22,7 +22,7 @@ class PaymentNotificationExtractionAgent implements Agent, HasStructuredOutput
      */
     public function instructions(): Stringable|string
     {
-        return 'You are Merlin\'s payment notification extraction assistant. Follow the instructions given in the prompt exactly.';
+        return 'You are NettDesk\'s payment notification extraction assistant. Follow the instructions given in the prompt exactly.';
     }
 
     /**

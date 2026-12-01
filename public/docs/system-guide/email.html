@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Email (NettMail) — Merlin System Guide</title>
+    <title>Email (NettMail) — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,13 +16,13 @@
         <main id="docs-content">
             <article>
                 <h1>Email (NettMail)</h1>
-                <p>Merlin uses NettMail (<code>nettsite/nettmail-laravel</code>), a first-party Composer package, for all email sending. NettMail handles both transactional email (individual invoice emails triggered by user actions) and campaign email (bulk sends to contact lists). Its admin pages appear in the application navigation under the <strong>Emails</strong> group.</p>
+                <p>NettDesk uses NettMail (<code>nettsite/nettmail-laravel</code>), a first-party Composer package, for all email sending. NettMail handles both transactional email (individual invoice emails triggered by user actions) and campaign email (bulk sends to contact lists). Its admin pages appear in the application navigation under the <strong>Emails</strong> group.</p>
 
                 <h2 id="the-nettmail-integration">The NettMail integration</h2>
-                <p>NettMail is installed as a pinned Composer package (<code>nettsite/nettmail-laravel</code>). The version should only be bumped deliberately — do not auto-update it. NettMail adds its own admin pages for template management, contacts, lists, segments, and campaigns; these pages render inside Merlin's own application layout because <code>config/nettmail.php</code> sets <code>nettmail.layout</code> to <code>layout.app</code>. NettMail routes are prefixed with the value of <code>NETTMAIL_ROUTES_PREFIX</code> (default: <code>nettmail</code>).</p>
+                <p>NettMail is installed as a pinned Composer package (<code>nettsite/nettmail-laravel</code>). The version should only be bumped deliberately — do not auto-update it. NettMail adds its own admin pages for template management, contacts, lists, segments, and campaigns; these pages render inside NettDesk's own application layout because <code>config/nettmail.php</code> sets <code>nettmail.layout</code> to <code>layout.app</code>. NettMail routes are prefixed with the value of <code>NETTMAIL_ROUTES_PREFIX</code> (default: <code>nettmail</code>).</p>
 
                 <h2 id="transactional-versus-campaign-email">Transactional versus campaign email</h2>
-                <p><strong>Transactional email</strong> is one-to-one email triggered by a specific user action. In Merlin, the primary transactional email is the sales invoice email, sent when you click Send Invoice on an invoice. Transactional emails use the Unlayer template selected in Billing Settings and are sent immediately via the configured mail driver.</p>
+                <p><strong>Transactional email</strong> is one-to-one email triggered by a specific user action. In NettDesk, the primary transactional email is the sales invoice email, sent when you click Send Invoice on an invoice. Transactional emails use the Unlayer template selected in Billing Settings and are sent immediately via the configured mail driver.</p>
                 <p><strong>Campaign email</strong> is one-to-many email sent to a contact list or segment. NettMail's campaign features (Templates, Contacts, Lists, Segments, Campaigns) are managed through the Emails admin section. Campaign emails respect rate limits configured by <code>NETTMAIL_SENDING_RATE_LIMIT</code> (default: 60 sends per minute).</p>
 
                 <h2 id="invoice-email-templates">Invoice and reminder email templates</h2>
@@ -62,12 +62,12 @@ NETTMAIL_FROM_ADDRESS=invoices@acmeplumbing.example.com</code></pre>
                 <p>The <strong>Emails</strong> navigation group provides access to NettMail's admin pages:</p>
                 <ul>
                     <li><strong>Templates</strong> — create and edit Unlayer email templates for invoices and campaigns</li>
-                    <li><strong>Contacts</strong> — manage the NettMail contact list (separate from Merlin's party contacts)</li>
+                    <li><strong>Contacts</strong> — manage the NettMail contact list (separate from NettDesk's party contacts)</li>
                     <li><strong>Lists</strong> — organise contacts into named lists for campaign targeting</li>
                     <li><strong>Segments</strong> — define dynamic contact segments based on rules</li>
                     <li><strong>Campaigns</strong> — create and send bulk email campaigns to lists or segments</li>
                 </ul>
-                <p>NettMail admin routes are registered under the prefix set by <code>NETTMAIL_ROUTES_PREFIX</code> (default: <code>nettmail</code>). The exact paths are owned by the package and not hardcoded in Merlin.</p>
+                <p>NettMail admin routes are registered under the prefix set by <code>NETTMAIL_ROUTES_PREFIX</code> (default: <code>nettmail</code>). The exact paths are owned by the package and not hardcoded in NettDesk.</p>
             </article>
         </main>
 

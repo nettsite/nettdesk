@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Introduction — Merlin System Guide</title>
+    <title>Introduction — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,10 +16,10 @@
         <main id="docs-content">
             <article>
                 <h1>Introduction</h1>
-                <p>Merlin is a free, open-source business management application built on Laravel. It is designed for small businesses that need to receive supplier invoices, issue sales invoices to clients, and maintain a general ledger — all in a single self-hosted system. The core feature is an AI-assisted invoice processing pipeline that reads PDFs, Word documents, spreadsheets, and CSV files, extracts line items using a large language model, and posts them to the correct accounts with minimal manual effort.</p>
+                <p>NettDesk is a free, open-source business management application built on Laravel. It is designed for small businesses that need to receive supplier invoices, issue sales invoices to clients, and maintain a general ledger — all in a single self-hosted system. The core feature is an AI-assisted invoice processing pipeline that reads PDFs, Word documents, spreadsheets, and CSV files, extracts line items using a large language model, and posts them to the correct accounts with minimal manual effort.</p>
 
-                <h2 id="what-is-merlin">What is Merlin</h2>
-                <p>Merlin is a self-hosted, open-source (MIT-licensed) Laravel application for small business financial management. It gives teams a single place to receive and process supplier invoices, send sales invoices to clients, manage a chart of accounts, and run basic financial reports. The central differentiator is the LLM-assisted invoice pipeline: upload a PDF or spreadsheet invoice and Merlin extracts supplier details, line items, amounts, and tax in seconds, then posts to the correct general ledger accounts automatically when confidence is high enough.</p>
+                <h2 id="what-is-merlin">What is NettDesk</h2>
+                <p>NettDesk is a self-hosted, open-source (MIT-licensed) Laravel application for small business financial management. It gives teams a single place to receive and process supplier invoices, send sales invoices to clients, manage a chart of accounts, and run basic financial reports. The central differentiator is the LLM-assisted invoice pipeline: upload a PDF or spreadsheet invoice and NettDesk extracts supplier details, line items, amounts, and tax in seconds, then posts to the correct general ledger accounts automatically when confidence is high enough.</p>
 
                 <h2 id="key-features">Key features</h2>
                 <ul>
@@ -39,12 +39,12 @@
                 </ul>
 
                 <h2 id="how-invoice-automation-works">How invoice automation works</h2>
-                <p>When a supplier invoice is uploaded (or dropped into the watch folder), Merlin runs it through a seven-step processing pipeline orchestrated by the invoice processing service:</p>
+                <p>When a supplier invoice is uploaded (or dropped into the watch folder), NettDesk runs it through a seven-step processing pipeline orchestrated by the invoice processing service:</p>
                 <ol>
                     <li><strong>Text extraction</strong> — the file's text content is extracted; PDFs use a dedicated PDF extractor, while Word documents, spreadsheets, and CSV files are parsed by the paperdoc library</li>
                     <li><strong>File-type detection</strong> — the actual file type is verified using the Magika tool; unsupported formats are rejected immediately rather than passed on for extraction</li>
                     <li><strong>LLM extraction</strong> — the extracted text is sent to Claude with a structured prompt; Claude returns supplier details, line items, amounts, tax, currency, and a confidence score between 0 and 1</li>
-                    <li><strong>Supplier resolution</strong> — Merlin tries to match the invoice to an existing supplier by tax number, then by name similarity; if no match is found, a new supplier record is created in a pending state for a staff member to approve later</li>
+                    <li><strong>Supplier resolution</strong> — NettDesk tries to match the invoice to an existing supplier by tax number, then by name similarity; if no match is found, a new supplier record is created in a pending state for a staff member to approve later</li>
                     <li><strong>Account resolution</strong> — each invoice line is matched to a GL account using posting history, then an LLM suggestion, with manual allocation as a fallback</li>
                     <li><strong>Exchange rate fetch</strong> — if the invoice is in a foreign currency, the current exchange rate is fetched from ExchangeRate-API and applied</li>
                     <li><strong>Posting rule evaluation</strong> — active posting rules are checked; matching rules can approve and post the invoice automatically without human intervention</li>
@@ -76,10 +76,10 @@
                 <h2 id="who-this-documentation-is-for">Who this documentation is for</h2>
                 <p>This documentation covers two audiences:</p>
                 <ul>
-                    <li><strong>End users and staff</strong> — people who operate Merlin day to day: uploading invoices, managing suppliers and clients, sending sales invoices, running reports. The Expenses, Billing, Accounting, Reports, and Administration sections are written for this audience.</li>
-                    <li><strong>Self-hosters and developers</strong> — people who install, configure, and maintain a Merlin instance, or who contribute to the codebase. The Getting Started and Core Concepts sections are written for this audience and assume familiarity with PHP, Laravel, and the command line.</li>
+                    <li><strong>End users and staff</strong> — people who operate NettDesk day to day: uploading invoices, managing suppliers and clients, sending sales invoices, running reports. The Expenses, Billing, Accounting, Reports, and Administration sections are written for this audience.</li>
+                    <li><strong>Self-hosters and developers</strong> — people who install, configure, and maintain a NettDesk instance, or who contribute to the codebase. The Getting Started and Core Concepts sections are written for this audience and assume familiarity with PHP, Laravel, and the command line.</li>
                 </ul>
-                <p>Merlin is self-hosted software. There is no managed cloud version: you run it on your own server or local machine and retain full control of your data.</p>
+                <p>NettDesk is self-hosted software. There is no managed cloud version: you run it on your own server or local machine and retain full control of your data.</p>
             </article>
         </main>
 

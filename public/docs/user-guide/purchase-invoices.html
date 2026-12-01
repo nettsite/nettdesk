@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Purchase Invoices — Merlin User Guide</title>
+    <title>Purchase Invoices — NettDesk User Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -15,19 +15,19 @@
         <main id="docs-content">
             <article>
                 <h1>Purchase Invoices</h1>
-                <p>Purchase invoices are the invoices you receive from suppliers — electricity, phone, office supplies, professional services, and so on. This is where you upload them, check what Merlin extracted, and post them to your accounts.</p>
+                <p>Purchase invoices are the invoices you receive from suppliers — electricity, phone, office supplies, professional services, and so on. This is where you upload them, check what NettDesk extracted, and post them to your accounts.</p>
 
                 <h2 id="uploading-invoices">Uploading invoices</h2>
-                <p>Merlin accepts PDF files, Word documents (.docx), Excel spreadsheets (.xlsx), and CSV files.</p>
+                <p>NettDesk accepts PDF files, Word documents (.docx), Excel spreadsheets (.xlsx), and CSV files.</p>
                 <ol>
                     <li>Go to <strong>Purchase Invoices</strong>.</li>
                     <li>Drag one or more files onto the upload area, or click it to open a file picker.</li>
-                    <li>Merlin reads the files and processes them in the background. Each invoice appears in the list once processing is complete.</li>
+                    <li>NettDesk reads the files and processes them in the background. Each invoice appears in the list once processing is complete.</li>
                 </ol>
-                <p>You can also set up a watch folder — a folder on the server that Merlin monitors — and drop files into it to have them picked up automatically. Ask whoever manages your Merlin installation to set this up.</p>
+                <p>You can also set up a watch folder — a folder on the server that NettDesk monitors — and drop files into it to have them picked up automatically. Ask whoever manages your NettDesk installation to set this up.</p>
 
-                <h2 id="what-merlin-extracts">What Merlin extracts</h2>
-                <p>For each invoice, Merlin tries to find:</p>
+                <h2 id="what-merlin-extracts">What NettDesk extracts</h2>
+                <p>For each invoice, NettDesk tries to find:</p>
                 <ul>
                     <li>The supplier name and tax number</li>
                     <li>The invoice number and date</li>
@@ -53,7 +53,7 @@
                 <p>Click an invoice in the list to open the review panel.</p>
                 <p>Check the following:</p>
                 <ul>
-                    <li><strong>Supplier</strong> — is Merlin's match correct?</li>
+                    <li><strong>Supplier</strong> — is NettDesk's match correct?</li>
                     <li><strong>Invoice number and date</strong> — do they match the document?</li>
                     <li><strong>Line items</strong> — are the descriptions, amounts, and VAT correct?</li>
                     <li><strong>Account allocation</strong> — is each line posted to the right account? Click the account on any line to change it.</li>
@@ -76,17 +76,17 @@
                 </div>
 
                 <h2 id="automatic-posting">Automatic posting</h2>
-                <p>If you have <a href="posting-rules.html">posting rules</a> set up for a supplier, and Merlin is confident enough in the extraction, it will post the invoice automatically without any review. You'll see these invoices arrive in the list with a <strong>Posted</strong> status.</p>
+                <p>If you have <a href="posting-rules.html">posting rules</a> set up for a supplier, and NettDesk is confident enough in the extraction, it will post the invoice automatically without any review. You'll see these invoices arrive in the list with a <strong>Posted</strong> status.</p>
                 <p>The confidence threshold for automatic posting is set in <a href="settings.html">Settings</a>.</p>
 
                 <h2 id="reprocessing">If the extraction went wrong</h2>
-                <p>If Merlin misread an invoice — wrong supplier, garbled line items, missing amounts — use the <strong>Reprocess</strong> button. This deletes the extracted details and sends the invoice through the reading process again from scratch. Reprocessing is useful if the file was initially unreadable and has since been replaced, or if a settings change should change how it's extracted.</p>
+                <p>If NettDesk misread an invoice — wrong supplier, garbled line items, missing amounts — use the <strong>Reprocess</strong> button. This deletes the extracted details and sends the invoice through the reading process again from scratch. Reprocessing is useful if the file was initially unreadable and has since been replaced, or if a settings change should change how it's extracted.</p>
 
                 <h2 id="payment-notifications">Payment notifications</h2>
-                <p>If you upload a payment receipt or notification — a PayPal receipt, an FNB Connect payment confirmation, a Payfast notification — Merlin recognises it as a payment rather than an invoice and tries to match it to the purchase invoice it settles. It looks for an invoice from around the same time (up to 30 days before the payment) with matching amounts and supplier details.</p>
+                <p>If you upload a payment receipt or notification — a PayPal receipt, an FNB Connect payment confirmation, a Payfast notification — NettDesk recognises it as a payment rather than an invoice and tries to match it to the purchase invoice it settles. It looks for an invoice from around the same time (up to 30 days before the payment) with matching amounts and supplier details.</p>
                 <ul>
                     <li>When a match is found, the payment notification is attached to the invoice, so the invoice carries both documents — the bill and the proof of payment.</li>
-                    <li>If the notification arrives <em>before</em> the invoice, Merlin holds it and matches it automatically when the invoice is later uploaded.</li>
+                    <li>If the notification arrives <em>before</em> the invoice, NettDesk holds it and matches it automatically when the invoice is later uploaded.</li>
                     <li>For foreign-currency invoices, a confirmed payment notification showing the actual amount paid corrects the invoice's exchange-rate figures to what was really charged.</li>
                 </ul>
                 <div class="callout">
@@ -95,10 +95,10 @@
                 </div>
 
                 <h2 id="duplicate-invoices">Duplicate invoices</h2>
-                <p>Suppliers sometimes send the same invoice twice — a resend, a reminder copy, or the same bill arriving by two routes. When Merlin detects that an uploaded invoice matches one it already has (same supplier, number, and amounts), it merges the new file into the existing invoice instead of creating a duplicate entry.</p>
+                <p>Suppliers sometimes send the same invoice twice — a resend, a reminder copy, or the same bill arriving by two routes. When NettDesk detects that an uploaded invoice matches one it already has (same supplier, number, and amounts), it merges the new file into the existing invoice instead of creating a duplicate entry.</p>
 
                 <h2 id="viewing-the-original">Viewing the original file</h2>
-                <p>You can view the original uploaded file from the review panel at any time to compare against what Merlin extracted.</p>
+                <p>You can view the original uploaded file from the review panel at any time to compare against what NettDesk extracted.</p>
             </article>
         </main>
 

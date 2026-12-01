@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Parties & Contacts — Merlin System Guide</title>
+    <title>Parties & Contacts — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,7 +16,7 @@
         <main id="docs-content">
             <article>
                 <h1>Parties &amp; Contacts</h1>
-                <p>Merlin uses a <em>party</em> as the shared identity record for any organisation or person that the business interacts with. Suppliers and clients are both parties; so are the individual contact people attached to them. This page describes the data model used across the Core module. Developers working on supplier or client features should read this before touching the relevant code.</p>
+                <p>NettDesk uses a <em>party</em> as the shared identity record for any organisation or person that the business interacts with. Suppliers and clients are both parties; so are the individual contact people attached to them. This page describes the data model used across the Core module. Developers working on supplier or client features should read this before touching the relevant code.</p>
 
                 <h2 id="the-party-model">The Party model</h2>
                 <p>The <code>Party</code> model is the parent in a class table inheritance scheme. It holds the shared primary key (a UUID) and the fields that apply to any kind of party regardless of type. The practical display name for a party is always accessed via <code>$party-&gt;displayName</code>, which returns the trading name if set, otherwise the legal name.</p>

@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>General Settings — Merlin System Guide</title>
+    <title>General Settings — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,7 +16,7 @@
         <main id="docs-content">
             <article>
                 <h1>General Settings</h1>
-                <p>The General Settings page (<code>/settings/general</code>) covers three settings groups: company details, currency and locale, and the financial year start month. These settings affect how Merlin presents your organisation on invoices and how it calculates reporting periods.</p>
+                <p>The General Settings page (<code>/settings/general</code>) covers three settings groups: company details, currency and locale, and the financial year start month. These settings affect how NettDesk presents your organisation on invoices and how it calculates reporting periods.</p>
 
                 <h2 id="company-details">Company details</h2>
                 <p>Company details are drawn from the <code>CompanySettings</code> group and appear on generated PDF sales invoices and in outbound email footers where applicable. Fill in all fields that should appear on your invoices:</p>
@@ -43,12 +43,12 @@
                     <thead><tr><th>Setting</th><th>Default</th><th>Notes</th></tr></thead>
                     <tbody>
                         <tr><td>Base currency</td><td><code>ZAR</code></td><td>ISO 4217 currency code for your home currency. Foreign-currency invoices are converted to this currency using exchange rates.</td></tr>
-                        <tr><td>Locale</td><td><code>en_ZA</code></td><td>Locale code used for number formatting (e.g. decimal separators, thousands separators). Merlin uses tabular figures for money amounts so columns align in tables and reports.</td></tr>
+                        <tr><td>Locale</td><td><code>en_ZA</code></td><td>Locale code used for number formatting (e.g. decimal separators, thousands separators). NettDesk uses tabular figures for money amounts so columns align in tables and reports.</td></tr>
                     </tbody>
                 </table>
 
                 <h2 id="financial-year">Financial year</h2>
-                <p>The <code>AccountingSettings</code> group holds a single setting: <code>financial_year_start_month</code>. This is an integer from 1 (January) to 12 (December) representing the first month of your financial year. Merlin uses this to calculate the current financial year's start and end dates, which become the default date range in all reports. It defaults to <code>3</code> (March) when the settings migration runs — no manual setup is required on a fresh install.</p>
+                <p>The <code>AccountingSettings</code> group holds a single setting: <code>financial_year_start_month</code>. This is an integer from 1 (January) to 12 (December) representing the first month of your financial year. NettDesk uses this to calculate the current financial year's start and end dates, which become the default date range in all reports. It defaults to <code>3</code> (March) when the settings migration runs — no manual setup is required on a fresh install.</p>
 
                 <h2 id="permissions">Permissions</h2>
                 <p>Every settings page, including General, requires the <code>access-panel</code> permission.</p>

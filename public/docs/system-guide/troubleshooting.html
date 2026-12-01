@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Troubleshooting — Merlin System Guide</title>
+    <title>Troubleshooting — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,7 +16,7 @@
         <main id="docs-content">
             <article>
                 <h1>Troubleshooting</h1>
-                <p>This page covers the most common problems encountered when running Merlin. For installation-related issues, also check <a href="installation.html">Installation</a> and <a href="configuration.html">Configuration</a>.</p>
+                <p>This page covers the most common problems encountered when running NettDesk. For installation-related issues, also check <a href="installation.html">Installation</a> and <a href="configuration.html">Configuration</a>.</p>
 
                 <h2 id="invoices-not-processing">Invoices not processing</h2>
                 <p>If uploaded invoices stay in a processing state or fail immediately, check the following in order:</p>
@@ -46,7 +46,7 @@
 
                 <h2 id="permission-denied-or-missing-menu-items">Permission denied or missing menu items</h2>
                 <p><strong>Symptom:</strong> A user receives an "unauthorised" error when accessing a page, or menu items that should be visible are missing.</p>
-                <p><strong>Cause:</strong> The user's role does not include the required permission for that page or action. Menu items in Merlin are hidden when the logged-in user lacks the permission to access them — this is by design, not a bug.</p>
+                <p><strong>Cause:</strong> The user's role does not include the required permission for that page or action. Menu items in NettDesk are hidden when the logged-in user lacks the permission to access them — this is by design, not a bug.</p>
                 <p><strong>Fix:</strong></p>
                 <ol>
                     <li>Go to Settings &rsaquo; Roles and find the role assigned to the affected user.</li>
@@ -54,7 +54,7 @@
                     <li>If the role is missing a permission, add it and save.</li>
                     <li>If the user has no role at all, go to Settings &rsaquo; Users and assign a role.</li>
                 </ol>
-                <p>Authorisation in Merlin always uses <code>$user->can('permission-name')</code>. Checking role names (<code>hasRole()</code>) is never used anywhere in the application.</p>
+                <p>Authorisation in NettDesk always uses <code>$user->can('permission-name')</code>. Checking role names (<code>hasRole()</code>) is never used anywhere in the application.</p>
 
                 <h2 id="foreign-currency-rates-not-updating">Foreign-currency rates not updating</h2>
                 <p><strong>Symptom:</strong> Foreign-currency invoices always show the same exchange rate, even after many days have passed.</p>

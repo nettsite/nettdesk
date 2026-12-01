@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sales Invoices — Merlin System Guide</title>
+    <title>Sales Invoices — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,7 +16,7 @@
         <main id="docs-content">
             <article>
                 <h1>Sales Invoices</h1>
-                <p>Sales invoices are outbound invoices you issue to your clients. Merlin numbers them automatically in the format <code>SINV-YEAR-NNNNN</code> (for example, <code>SINV-2026-00001</code>). You can create them manually, or let recurring invoice schedules generate them for you. Once created, you can send them by email directly from the application.</p>
+                <p>Sales invoices are outbound invoices you issue to your clients. NettDesk numbers them automatically in the format <code>SINV-YEAR-NNNNN</code> (for example, <code>SINV-2026-00001</code>). You can create them manually, or let recurring invoice schedules generate them for you. Once created, you can send them by email directly from the application.</p>
 
                 <h2 id="overview">Overview</h2>
                 <p>Go to <strong>Billing &rsaquo; Sales Invoices</strong> to see all sales invoices. The list shows the invoice number, client, issue date, due date, total, and status. Status reflects the invoice's progress: <code>draft</code> (not yet sent), <code>sent</code> (emailed to the client), <code>partially_paid</code>, <code>paid</code>.</p>
@@ -37,7 +37,7 @@
                 <p>Each line item has a description (optional, max 1000 characters), an optional GL account, a quantity (required, numeric, zero or more), a unit price excluding tax (required, numeric), and a tax rate (optional, numeric, 0–100). Line totals are calculated as quantity × unit price. The tax amount for each line is calculated from the line total and the tax rate.</p>
 
                 <h2 id="tax-and-totals">Tax and totals</h2>
-                <p>Merlin calculates five summary figures for each sales invoice:</p>
+                <p>NettDesk calculates five summary figures for each sales invoice:</p>
                 <table>
                     <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
                     <tbody>
@@ -51,7 +51,7 @@
                 <p>The tax label (e.g. VAT or GST) and default tax rate are configured in Settings &rsaquo; Purchasing.</p>
 
                 <h2 id="sending-an-invoice">Sending an invoice</h2>
-                <p>Click <strong>Send Invoice</strong> on the invoice detail panel to email the invoice to the client. Merlin renders the invoice using the Unlayer email template selected in Settings &rsaquo; Billing and delivers it via NettMail. The invoice status changes to <code>sent</code> after a successful send. Requires the <code>can-send-sales-invoices</code> permission. See <a href="email.html">Email (NettMail)</a> for how to set up and customise email templates.</p>
+                <p>Click <strong>Send Invoice</strong> on the invoice detail panel to email the invoice to the client. NettDesk renders the invoice using the Unlayer email template selected in Settings &rsaquo; Billing and delivers it via NettMail. The invoice status changes to <code>sent</code> after a successful send. Requires the <code>can-send-sales-invoices</code> permission. See <a href="email.html">Email (NettMail)</a> for how to set up and customise email templates.</p>
 
                 <h2 id="recording-payments">Recording payments</h2>
                 <p>When a client pays, click <strong>Record Payment</strong> on the invoice. Enter the payment amount, date, an optional reference (such as a bank transaction ID), and the bank account the payment was received into. <code>BillingService::recordPaymentForInvoices()</code> creates a <code>Document</code> with <code>document_type = 'payment'</code> (<code>receivable_account_id</code> = the invoice's receivable account, <code>contra_account_id</code> = the bank account chosen), linked to the invoice(s) via <code>DocumentRelationship</code> (<code>relationship_type = 'payment_for'</code>) — this is the GL posting for the payment, not just a note on the invoice. <code>DocumentService::recordPayment()</code> then updates each invoice's <code>amount_paid</code> and <code>balance_due</code>; if <code>balance_due</code> reaches zero, the invoice status changes to <code>paid</code> automatically.</p>
@@ -63,7 +63,7 @@
                 <p>Once sent, a sales invoice can never be edited, voided, or deleted — <code>DocumentLine::saving()</code>/<code>deleting()</code> and <code>Document::saving()</code> both throw <code>PostedDocumentImmutableException</code> on any attempt. This is deliberate: a closed accounting period must stay closed. To correct a sent invoice, issue a credit note against it (<strong>Issue Credit Note</strong> on the invoice, via <code>DocumentService::createCreditNoteFromInvoice()</code>) — see <a href="quotes-credit-notes.html">Quotes &amp; Credit Notes</a>. The credit note is dated when the mistake is discovered, not backdated to the invoice's own date, so the original period's reports are never rewritten.</p>
 
                 <h2 id="pdf-generation">PDF generation</h2>
-                <p>Merlin generates a PDF of each sales invoice using the <code>BillingService</code> and the <code>barryvdh/laravel-dompdf</code> package. The generated PDF can be downloaded from the invoice detail panel. The PDF uses the company details from Settings &rsaquo; General (name, address, tax number, and logo).</p>
+                <p>NettDesk generates a PDF of each sales invoice using the <code>BillingService</code> and the <code>barryvdh/laravel-dompdf</code> package. The generated PDF can be downloaded from the invoice detail panel. The PDF uses the company details from Settings &rsaquo; General (name, address, tax number, and logo).</p>
 
                 <h2 id="permissions">Permissions</h2>
                 <ul>

@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Installation — Merlin System Guide</title>
+    <title>Installation — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,7 +16,7 @@
         <main id="docs-content">
             <article>
                 <h1>Installation</h1>
-                <p>Merlin runs as a standard Laravel application on your own server or local machine. The quick-install path handles everything in one command. The manual path is provided for environments where you need more control over each step.</p>
+                <p>NettDesk runs as a standard Laravel application on your own server or local machine. The quick-install path handles everything in one command. The manual path is provided for environments where you need more control over each step.</p>
 
                 <h2 id="requirements">Requirements</h2>
                 <ul>
@@ -61,7 +61,7 @@ composer run setup</code></pre>
                 <p>Migrations do not have rollback methods — they are forward-only. Do not run <code>migrate:rollback</code> against a database that holds data you want to keep.</p>
 
                 <h3 id="build-front-end-assets">Build front-end assets</h3>
-                <p>Merlin uses Vite to bundle its CSS and JavaScript. You must build the assets before opening the application in a browser:</p>
+                <p>NettDesk uses Vite to bundle its CSS and JavaScript. You must build the assets before opening the application in a browser:</p>
                 <pre><code>npm run build</code></pre>
                 <p>If the build step is skipped, the application will return a <em>Vite manifest not found</em> error on every page. See <a href="troubleshooting.html#vite-manifest-errors">Troubleshooting — Vite manifest errors</a> if you encounter this.</p>
 

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Settings — Merlin User Guide</title>
+    <title>Settings — NettDesk User Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -24,7 +24,7 @@
                 <p>These appear on PDF invoices you send to clients. Fill in your company name, address, phone, email, and VAT/tax registration number. You can also upload your company logo — it will appear at the top of generated invoices.</p>
 
                 <h3 id="currency">Currency and number format</h3>
-                <p>Set your home currency (for example, ZAR for South African Rand, USD for US dollars) and your number format locale. Merlin uses this to format all money amounts throughout the application. Foreign-currency invoices are converted to your home currency using daily exchange rates.</p>
+                <p>Set your home currency (for example, ZAR for South African Rand, USD for US dollars) and your number format locale. NettDesk uses this to format all money amounts throughout the application. Foreign-currency invoices are converted to your home currency using daily exchange rates.</p>
 
                 <h3 id="financial-year">Financial year</h3>
                 <p>Set the month your financial year starts. This is used as the default date range for all reports. For example, if your financial year runs from March to February, set this to March.</p>
@@ -39,16 +39,16 @@
                 <p>The accounts payable account that purchase invoices are posted to by default. This is overridden if the supplier has their own default payable account set.</p>
 
                 <h3 id="confidence-thresholds">Confidence thresholds</h3>
-                <p>These control how cautious Merlin is about posting invoices automatically:</p>
+                <p>These control how cautious NettDesk is about posting invoices automatically:</p>
                 <ul>
                     <li><strong>Auto-post confidence</strong> (default: 90%) — if the AI's confidence is at or above this, invoices can be posted automatically (if a posting rule is set up). Lower this to post more invoices automatically; raise it to send more to the review queue.</li>
-                    <li><strong>Fallback confidence</strong> (default: 80%) — if the AI's confidence falls below this, Merlin tries again using a more capable (but slower) AI model. Leave this at the default unless you're troubleshooting.</li>
+                    <li><strong>Fallback confidence</strong> (default: 80%) — if the AI's confidence falls below this, NettDesk tries again using a more capable (but slower) AI model. Leave this at the default unless you're troubleshooting.</li>
                 </ul>
 
                 <h3 id="matching-tolerances">Matching tolerances</h3>
-                <p>When comparing a new invoice against the supplier's most recent posted invoice, Merlin allows some variation:</p>
+                <p>When comparing a new invoice against the supplier's most recent posted invoice, NettDesk allows some variation:</p>
                 <ul>
-                    <li><strong>Amount tolerance</strong> (default: 10%) — how much a line amount can differ from the previous invoice before Merlin treats it as a mismatch.</li>
+                    <li><strong>Amount tolerance</strong> (default: 10%) — how much a line amount can differ from the previous invoice before NettDesk treats it as a mismatch.</li>
                     <li><strong>Description similarity</strong> (default: 60%) — how closely the line descriptions need to match. Higher means stricter matching.</li>
                 </ul>
 

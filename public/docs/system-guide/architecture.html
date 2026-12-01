@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Architecture — Merlin System Guide</title>
+    <title>Architecture — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,7 +16,7 @@
         <main id="docs-content">
             <article>
                 <h1>Architecture</h1>
-                <p>This page describes Merlin's code structure for contributors and self-hosters who need to understand how the application is organised before making changes. End users operating the application do not need to read this page.</p>
+                <p>This page describes NettDesk's code structure for contributors and self-hosters who need to understand how the application is organised before making changes. End users operating the application do not need to read this page.</p>
 
                 <h2 id="module-structure">Module structure</h2>
                 <p>Business logic is organised into domain modules under <code>app/Modules/</code>. Each module is a self-contained directory with its own models, services, settings, and policies. The application root (<code>app/Http/</code>, <code>app/Providers/</code>, etc.) handles bootstrapping; domain logic lives in modules.</p>
@@ -73,7 +73,7 @@
                 <p>Because Spatie packages default to integer primary keys in their published migrations, those migrations must be updated to use <code>uuidMorphs</code> instead of <code>morphs</code> when the project uses UUID keys. This has already been done for all Spatie packages in this project.</p>
 
                 <h2 id="the-morph-map">The morph map</h2>
-                <p>Merlin registers 21 short-string aliases for every model that participates in polymorphic relationships, via <code>Relation::enforceMorphMap()</code> in <code>AppServiceProvider::boot()</code>. This prevents stored morph strings (in audit logs, permissions, media, and activity records) from becoming invalid if a class is renamed or moved to a different namespace.</p>
+                <p>NettDesk registers 21 short-string aliases for every model that participates in polymorphic relationships, via <code>Relation::enforceMorphMap()</code> in <code>AppServiceProvider::boot()</code>. This prevents stored morph strings (in audit logs, permissions, media, and activity records) from becoming invalid if a class is renamed or moved to a different namespace.</p>
                 <p>Examples: <code>'user'</code> → <code>User::class</code>, <code>'document'</code> → <code>Document::class</code>, <code>'party'</code> → <code>Party::class</code>. When adding a new model that will be used in a polymorphic relationship, register its alias in the morph map <em>before</em> writing any data.</p>
 
                 <h2 id="volt-pages-and-the-crud-framework">Livewire pages and the CRUD framework</h2>

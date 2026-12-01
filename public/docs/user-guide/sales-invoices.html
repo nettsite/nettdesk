@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sales Invoices — Merlin User Guide</title>
+    <title>Sales Invoices — NettDesk User Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -15,7 +15,7 @@
         <main id="docs-content">
             <article>
                 <h1>Sales Invoices</h1>
-                <p>Sales invoices are the invoices you send to your clients to request payment. Merlin assigns each one a unique number in the format SINV-2026-00001, handles the VAT calculations, emails the invoice to the client, and tracks payments against it.</p>
+                <p>Sales invoices are the invoices you send to your clients to request payment. NettDesk assigns each one a unique number in the format SINV-2026-00001, handles the VAT calculations, emails the invoice to the client, and tracks payments against it.</p>
 
                 <h2 id="creating-an-invoice">Creating an invoice</h2>
                 <ol>
@@ -30,11 +30,11 @@
                 </ol>
 
                 <h2 id="sending-an-invoice">Sending an invoice</h2>
-                <p>Once the invoice is saved, click <strong>Send</strong> to email it to the client. Merlin generates a PDF of the invoice and sends it using the email template you have set up in <a href="settings.html">Billing Settings</a>.</p>
+                <p>Once the invoice is saved, click <strong>Send</strong> to email it to the client. NettDesk generates a PDF of the invoice and sends it using the email template you have set up in <a href="settings.html">Billing Settings</a>.</p>
                 <p>The invoice status changes to <strong>Sent</strong> once the email has been dispatched.</p>
 
                 <h2 id="recording-a-payment">Recording a payment</h2>
-                <p>When a client pays, click <strong>Record Payment</strong> on the invoice. Enter the amount paid and the date. Merlin records the payment, updates the balance due on the invoice, and posts it to the ledger as a payment against your bank/contra account. If the full amount has been received, the invoice status changes to <strong>Paid</strong>. Partial payments leave the status as <strong>Partially paid</strong>.</p>
+                <p>When a client pays, click <strong>Record Payment</strong> on the invoice. Enter the amount paid and the date. NettDesk records the payment, updates the balance due on the invoice, and posts it to the ledger as a payment against your bank/contra account. If the full amount has been received, the invoice status changes to <strong>Paid</strong>. Partial payments leave the status as <strong>Partially paid</strong>.</p>
                 <p>A PDF receipt is generated and emailed to the client automatically as soon as the payment is recorded — there's nothing extra to set up beyond the receipt email template under <a href="settings.html">Settings &rsaquo; Email Templates</a>.</p>
                 <p>You don't have to open the invoice to record a payment — the <a href="payments.html"><strong>Payments</strong></a> page lets you pick a client and record one payment against one or more of their open invoices at once (useful when a single EFT settles several invoices together). Bank statement reconciliation is being reworked and should not currently be relied on as a way to record payments.</p>
 
@@ -57,7 +57,7 @@
                 <p>Once an invoice has been sent, it can no longer be edited, and there's no "void" — a sent invoice stays on record exactly as it was issued, permanently. If it was created by mistake, overcharged, or needs to be cancelled, issue a <strong>credit note</strong> against it instead (see <a href="credit-notes.html">Credit Notes</a>): click <strong>Issue Credit Note</strong> on the invoice, which pre-fills a draft credit note ready to issue for a full or partial reversal. This keeps a clean, dated trail of what was originally charged and what was corrected, rather than rewriting history.</p>
 
                 <h2 id="pdf-invoices">PDF invoices</h2>
-                <p>Merlin generates a PDF version of the invoice automatically when you send it. The PDF includes your company name, address, tax number, and logo from your company settings, along with the client's billing address, all line items, VAT breakdown, and total. See <a href="settings.html">Settings</a> to set up your company details and logo.</p>
+                <p>NettDesk generates a PDF version of the invoice automatically when you send it. The PDF includes your company name, address, tax number, and logo from your company settings, along with the client's billing address, all line items, VAT breakdown, and total. See <a href="settings.html">Settings</a> to set up your company details and logo.</p>
 
                 <h2 id="invoice-email-template">Invoice email template</h2>
                 <p>The email that accompanies the invoice is based on a template you design. To set this up, go to <strong>Emails &rsaquo; Templates</strong> and create a template, then go to <a href="settings.html">Billing Settings</a> and select it as the invoice email template. If no template is selected, sending an invoice will fail.</p>

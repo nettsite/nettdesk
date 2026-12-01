@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Roles & Permissions — Merlin System Guide</title>
+    <title>Roles & Permissions — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,7 +16,7 @@
         <main id="docs-content">
             <article>
                 <h1>Roles &amp; Permissions</h1>
-                <p>Merlin uses the Spatie Laravel Permission package to control who can do what. Every action in the application is gated by a named permission. Roles are collections of permissions that can be freely created and renamed through the UI; permissions are the stable code contract that never changes without a migration.</p>
+                <p>NettDesk uses the Spatie Laravel Permission package to control who can do what. Every action in the application is gated by a named permission. Roles are collections of permissions that can be freely created and renamed through the UI; permissions are the stable code contract that never changes without a migration.</p>
 
                 <h2 id="how-authorization-works">How authorization works</h2>
                 <p>All 16 policies in <code>app/Policies/</code> extend <code>AllModulesPolicy</code>. Authorization checks are performed with <code>$user-&gt;can('permission-name')</code> — never with <code>$user-&gt;hasRole()</code>. This is a hard rule: roles are user-configurable at runtime, so a check like <code>hasRole('Administrator')</code> would break the moment an administrator renames their role. Permissions are the stable code contract.</p>

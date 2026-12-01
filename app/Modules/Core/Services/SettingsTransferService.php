@@ -16,7 +16,7 @@ use NettSite\NettMail\Models\Template;
 use Spatie\LaravelSettings\Settings;
 
 /**
- * Moves configuration (settings, email templates, logo) between Merlin databases,
+ * Moves configuration (settings, email templates, logo) between NettDesk databases,
  * e.g. from a test instance to a fresh production one. Settings that point at
  * records hold database ids, which differ per database, so they travel as stable
  * keys instead: accounts by code, payment terms by name, NettMail templates by name.

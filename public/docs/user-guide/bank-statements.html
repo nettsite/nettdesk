@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bank Statements — Merlin User Guide</title>
+    <title>Bank Statements — NettDesk User Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -15,7 +15,7 @@
         <main id="docs-content">
             <article>
                 <h1>Bank Statements</h1>
-                <p>Bank Statements lets you upload your bank or credit card statement PDFs and have Merlin read the transactions automatically. Each transaction is listed as a line, with a suggested account code and — where Merlin spots one — a suggested matching invoice or payment.</p>
+                <p>Bank Statements lets you upload your bank or credit card statement PDFs and have NettDesk read the transactions automatically. Each transaction is listed as a line, with a suggested account code and — where NettDesk spots one — a suggested matching invoice or payment.</p>
                 <div class="callout">
                     <span class="callout-title">Statements are for reconciliation, not posting</span>
                     Uploading a statement never changes your books by itself. It's a checklist: each transaction gets matched against something already recorded, or turned into a new entry on the spot. See <a href="#reconciling-transactions">Reconciling transactions</a>.
@@ -27,32 +27,32 @@
                     <li>Click <strong>Upload Statement</strong>.</li>
                     <li>Select one or more PDF statement files.</li>
                     <li>Choose the <strong>bank account</strong> this statement belongs to — this is the account in your chart of accounts that represents the bank or credit card (e.g. <em>Business Current Account</em>).</li>
-                    <li>Optionally select a <strong>bank template</strong> if one has been set up for your bank — this helps Merlin read your statement's layout more accurately.</li>
-                    <li>Click <strong>Upload</strong>. Merlin queues the files for processing.</li>
+                    <li>Optionally select a <strong>bank template</strong> if one has been set up for your bank — this helps NettDesk read your statement's layout more accurately.</li>
+                    <li>Click <strong>Upload</strong>. NettDesk queues the files for processing.</li>
                 </ol>
 
                 <h2 id="reviewing-transactions">Reviewing transactions</h2>
                 <p>Once processed, click any statement in the list to open the detail panel. You will see:</p>
                 <ul>
                     <li>Statement header information — bank name, account, period, opening and closing balances, and whether the extracted total reconciles against them.</li>
-                    <li>A line per transaction — description, date, amount, and the account Merlin suggested.</li>
-                    <li>Any transaction Merlin matched to an outstanding invoice or existing payment is shown with that suggestion, ready to confirm.</li>
+                    <li>A line per transaction — description, date, amount, and the account NettDesk suggested.</li>
+                    <li>Any transaction NettDesk matched to an outstanding invoice or existing payment is shown with that suggestion, ready to confirm.</li>
                 </ul>
 
                 <h2 id="reconciling-transactions">Reconciling transactions</h2>
                 <p>Each line needs to be reconciled one of two ways before the statement can be closed out:</p>
                 <ul>
-                    <li><strong>Confirm a match</strong> — where Merlin suggested a matching invoice or payment, click to confirm it (or use <strong>Confirm All Suggested</strong> to accept every suggestion on the statement at once). You can also match a line manually if Merlin didn't suggest one, or unmatch a line you confirmed by mistake.</li>
+                    <li><strong>Confirm a match</strong> — where NettDesk suggested a matching invoice or payment, click to confirm it (or use <strong>Confirm All Suggested</strong> to accept every suggestion on the statement at once). You can also match a line manually if NettDesk didn't suggest one, or unmatch a line you confirmed by mistake.</li>
                     <li><strong>Post to an account</strong> — for a transaction with nothing behind it, like a bank charge or interest, choose the GL account it belongs to and post it directly. This creates the missing entry and reconciles the line in one step.</li>
                 </ul>
-                <p>If nothing already recorded matches a transaction — a payment you forgot to enter, say — create the missing document first (the same way you would anywhere else in Merlin), then come back and match the statement line against it.</p>
+                <p>If nothing already recorded matches a transaction — a payment you forgot to enter, say — create the missing document first (the same way you would anywhere else in NettDesk), then come back and match the statement line against it.</p>
                 <p>Once every line is reconciled, mark the statement <strong>Reconciled</strong> to close it out.</p>
 
                 <h2 id="reprocessing">Reprocessing</h2>
-                <p>If the extraction wasn't right — for example, Merlin misclassified a category of transactions — you can reprocess the statement, as long as it isn't already marked Reconciled. Click <strong>Reprocess</strong> in the detail panel. A window appears where you can type an optional hint to guide Merlin (for example: <em>Monthly debit order rows are insurance premiums, not bank charges</em>). Merlin will re-read the statement and replace the existing transactions with a fresh extraction — any matches you'd already confirmed are cleared along with the old lines, so reprocess before you reconcile, not after.</p>
+                <p>If the extraction wasn't right — for example, NettDesk misclassified a category of transactions — you can reprocess the statement, as long as it isn't already marked Reconciled. Click <strong>Reprocess</strong> in the detail panel. A window appears where you can type an optional hint to guide NettDesk (for example: <em>Monthly debit order rows are insurance premiums, not bank charges</em>). NettDesk will re-read the statement and replace the existing transactions with a fresh extraction — any matches you'd already confirmed are cleared along with the old lines, so reprocess before you reconcile, not after.</p>
 
                 <h2 id="balance-check">Balance check</h2>
-                <p>Merlin checks whether the sum of extracted transactions matches the difference between the opening and closing balance shown on the statement. If they don't match, the statement header flags it — this usually means Merlin missed some transactions or misread an amount. Review the lines and reprocess with a hint if needed.</p>
+                <p>NettDesk checks whether the sum of extracted transactions matches the difference between the opening and closing balance shown on the statement. If they don't match, the statement header flags it — this usually means NettDesk missed some transactions or misread an amount. Review the lines and reprocess with a hint if needed.</p>
             </article>
         </main>
 

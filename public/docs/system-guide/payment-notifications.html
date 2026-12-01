@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Payment Notifications — Merlin System Guide</title>
+    <title>Payment Notifications — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -15,7 +15,7 @@
         <main id="docs-content">
             <article>
                 <h1>Payment Notifications</h1>
-                <p>Payment notifications are receipts and payment confirmations — PayPal receipts, FNB Connect confirmations, Payfast notifications — that arrive through the same ingestion path as purchase invoices. Merlin classifies them as a distinct document type, matches them to the purchase invoice they settle, and consolidates the pair into a single document carrying both source files.</p>
+                <p>Payment notifications are receipts and payment confirmations — PayPal receipts, FNB Connect confirmations, Payfast notifications — that arrive through the same ingestion path as purchase invoices. NettDesk classifies them as a distinct document type, matches them to the purchase invoice they settle, and consolidates the pair into a single document carrying both source files.</p>
 
                 <h2 id="document-type">Document type</h2>
                 <p>Payment notifications use <code>document_type = payment_notification</code> with number prefix <code>PMTN</code> (see <code>config/documents.php</code>). Classification happens during LLM extraction: the prompt distinguishes a payment receipt from an invoice, and the pipeline routes the document to <code>PaymentNotificationProcessingService</code> instead of the invoice pipeline.</p>
@@ -32,7 +32,7 @@
                 <p>On a successful match the notification is merged into the invoice document rather than kept as a sibling: the invoice ends up carrying both PDFs on its <code>source_document</code> media collection (the bill and the proof of payment), and the standalone notification document is absorbed. The invoice detail view lists both files.</p>
 
                 <h2 id="forex-correction">Foreign-currency correction</h2>
-                <p>For foreign-currency invoices, the payment notification shows the amount <em>actually charged</em> in base currency — better data than the daily rate from <code>ExchangeRateService</code>. When the matched notification is <strong>confirmed</strong>, Merlin corrects the invoice's base-currency figures to the settled amount. The correction is deliberately gated on confirmation status: an unconfirmed notification never rewrites invoice amounts.</p>
+                <p>For foreign-currency invoices, the payment notification shows the amount <em>actually charged</em> in base currency — better data than the daily rate from <code>ExchangeRateService</code>. When the matched notification is <strong>confirmed</strong>, NettDesk corrects the invoice's base-currency figures to the settled amount. The correction is deliberately gated on confirmation status: an unconfirmed notification never rewrites invoice amounts.</p>
 
                 <div class="callout">
                     <span class="callout-title">No GL payment entry — ever</span>

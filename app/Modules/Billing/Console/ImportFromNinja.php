@@ -33,7 +33,7 @@ class ImportFromNinja extends Command
         {--only= : Run only one phase: clients|contacts|invoices|quotes|credits|payments|recurring}
         {--limit=0 : Limit rows per phase for testing (0 = no limit)}';
 
-    protected $description = 'Import billing data from an InvoiceNinja v5 installation into Merlin.';
+    protected $description = 'Import billing data from an InvoiceNinja v5 installation into NettDesk.';
 
     /** @var array<int, string> ninja client id → merlin party uuid */
     private array $clientMap = [];
@@ -667,8 +667,8 @@ class ImportFromNinja extends Command
                                 }
                             }
                         } elseif (str_contains((string) $alloc->paymentable_type, 'Credit')) {
-                            // Credit allocations are informational — no journal entry in Merlin
-                            $this->line("      Credit #{$alloc->paymentable_id} allocation noted (skipped — no Merlin representation).");
+                            // Credit allocations are informational — no journal entry in NettDesk
+                            $this->line("      Credit #{$alloc->paymentable_id} allocation noted (skipped — no NettDesk representation).");
                         }
                     }
 

@@ -22,7 +22,7 @@ class BankStatementExtractionAgent implements Agent, HasStructuredOutput
      */
     public function instructions(): Stringable|string
     {
-        return 'You are Merlin\'s bank statement extraction assistant. Follow the instructions given in the prompt exactly.';
+        return 'You are NettDesk\'s bank statement extraction assistant. Follow the instructions given in the prompt exactly.';
     }
 
     /**

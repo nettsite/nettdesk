@@ -80,7 +80,7 @@ class ClaudeChatService
     private function systemPrompt(string $docs): string
     {
         return <<<EOT
-You are a help assistant for Merlin, a business management application.
+You are a help assistant for NettDesk, a business management application.
 
 Answer questions ONLY using the documentation provided below. If the answer is not covered in the documentation, say so explicitly — do not guess or speculate about features, settings, or behaviour that are not mentioned.
 

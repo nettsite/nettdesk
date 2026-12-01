@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Settings — Merlin System Guide</title>
+    <title>Settings — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,7 +16,7 @@
         <main id="docs-content">
             <article>
                 <h1>Settings</h1>
-                <p>Merlin separates two kinds of configuration: environment variables (set in <code>.env</code>, managed by a developer or system administrator) and in-application settings (stored in the database, edited through the Settings pages in the UI by authorised users). This page covers the in-application settings system. For environment variables, see <a href="configuration.html">Configuration</a>.</p>
+                <p>NettDesk separates two kinds of configuration: environment variables (set in <code>.env</code>, managed by a developer or system administrator) and in-application settings (stored in the database, edited through the Settings pages in the UI by authorised users). This page covers the in-application settings system. For environment variables, see <a href="configuration.html">Configuration</a>.</p>
 
                 <h2 id="how-settings-are-stored">How settings are stored</h2>
                 <p>In-application settings use the <code>spatie/laravel-settings</code> package. Each settings group is a typed PHP class where each property corresponds to one setting. The values are persisted to a <code>settings</code> database table and loaded on demand. Livewire form components on the settings pages read from and write to these classes directly.</p>

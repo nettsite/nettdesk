@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Reports — Merlin System Guide</title>
+    <title>Reports — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -16,7 +16,7 @@
         <main id="docs-content">
             <article>
                 <h1>Reports</h1>
-                <p>Merlin includes eight built-in reports under <strong>Reports</strong> in the navigation. <code>/reports</code> redirects to <code>/reports/income-statement</code>. Reports fall into three groups: financial statements sourced from the <a href="journal.html">journal</a>, invoice-based analytical reports sourced from <code>documents</code>/<code>document_lines</code> directly, and one operational report (AI metrics).</p>
+                <p>NettDesk includes eight built-in reports under <strong>Reports</strong> in the navigation. <code>/reports</code> redirects to <code>/reports/income-statement</code>. Reports fall into three groups: financial statements sourced from the <a href="journal.html">journal</a>, invoice-based analytical reports sourced from <code>documents</code>/<code>document_lines</code> directly, and one operational report (AI metrics).</p>
 
                 <h2 id="income-statement">Income Statement</h2>
                 <p>Found at <code>/reports/income-statement</code>. One grouped query over the <code>postings</code> view per account type — income (type code <code>4</code>) summed as credit minus debit, expense (type code <code>5</code>) as debit minus credit. Summing both sides (not just the "normal" one) matters here: a reversal — a credit note against a sales invoice, for example — lands on the opposite side from the original posting, so a one-sided sum would make it invisible instead of netting it to zero. Shows two columns: month-to-date (start of current month → today) and financial year-to-date (FY start → today). Groups lines by <code>AccountGroup</code>. Net profit/loss is income minus expenses.</p>

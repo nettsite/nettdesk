@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>The Invoice Pipeline — Merlin System Guide</title>
+    <title>The Invoice Pipeline — NettDesk System Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/docs.css">
@@ -38,7 +38,7 @@
                 <p>The extracted text is what gets sent to the LLM in step 3.</p>
 
                 <h2 id="file-type-detection-magika">File-type detection (Magika)</h2>
-                <p><code>MagikaService</code> shells out to the Magika CLI binary to detect the actual file type from the file content (not just the file extension). This guards against misnamed files — for example, an HTML file renamed to <code>.pdf</code>. If the detected file type is not in Merlin's supported list, an <code>InvalidFileTypeException</code> is thrown and the invoice is marked as failed before any extraction attempt.</p>
+                <p><code>MagikaService</code> shells out to the Magika CLI binary to detect the actual file type from the file content (not just the file extension). This guards against misnamed files — for example, an HTML file renamed to <code>.pdf</code>. If the detected file type is not in NettDesk's supported list, an <code>InvalidFileTypeException</code> is thrown and the invoice is marked as failed before any extraction attempt.</p>
                 <p>Magika must be installed as a system binary. Its location is configured via the <code>MAGIKA_BINARY</code> environment variable (default: <code>magika</code>, meaning it must be on the system path).</p>
 
                 <h2 id="llm-extraction">LLM extraction</h2>
@@ -54,7 +54,7 @@
                 <p>If the fast model produces a reconciling result, it is kept even if its confidence is lower than the strong model's result. A reconciling fast result is always preferred over a non-reconciling strong result.</p>
 
                 <h3 id="reconciliation">Reconciliation</h3>
-                <p>After extraction, Merlin checks whether the sum of the extracted line totals (each grossed up by its effective tax rate) matches the invoice's reported total. Reconciliation is checked against the invoice <em>total</em> only — not against the subtotal or the tax total separately. This is deliberate: VAT-inclusive invoices and invoices where shipping is shown outside the subtotal both break subtotal-based arithmetic, but the grand total is always authoritative.</p>
+                <p>After extraction, NettDesk checks whether the sum of the extracted line totals (each grossed up by its effective tax rate) matches the invoice's reported total. Reconciliation is checked against the invoice <em>total</em> only — not against the subtotal or the tax total separately. This is deliberate: VAT-inclusive invoices and invoices where shipping is shown outside the subtotal both break subtotal-based arithmetic, but the grand total is always authoritative.</p>
                 <p>If the sum of lines equals the total (within a small floating-point tolerance) the extraction is considered reconciling. If it does not, the fast model's result is discarded and the strong model is tried.</p>
 
                 <h3 id="model-health-and-retirement">Model health and retirement</h3>
@@ -84,8 +84,8 @@
                 <p><code>PostingRuleService</code> evaluates all active posting rules against the invoice after line items and accounts have been resolved. If a matching rule's actions include <code>auto_post</code>, and the invoice's confidence score meets the <code>autopost_confidence</code> threshold (default 0.90, configurable in Settings &rsaquo; Purchasing), the invoice is approved and posted automatically without human intervention. See <a href="posting-rules.html">Posting Rules</a> for how to configure rules.</p>
 
                 <h2 id="vat-handling">VAT handling</h2>
-                <p>All amounts are stored excluding VAT in the database. The <em>printed invoice amount</em> is authoritative — Merlin never re-derives totals from tax rates applied to stored values, because floating-point rounding would cause cent-level discrepancies.</p>
-                <p>The LLM prompt instructs Claude to extract amounts <em>as shown</em> on the invoice, not pre-stripped of VAT. After extraction, Merlin detects whether the invoice lines are VAT-inclusive (i.e. whether the sum of line totals approximately equals the invoice total and a tax total is also present). For VAT-inclusive lines, Merlin back-calculates the ex-VAT base and derives the VAT amount by subtraction (gross − net) rather than multiplying the net by the tax rate. This avoids the cent-drift that occurs when rounding a back-calculated net before multiplying — for example, R700.00 inclusive at 15% would become R608.70 net, giving R608.70 × 15% = R91.31, totalling R700.01 instead of R700.00. Using subtraction instead gives exactly R700.00 − R608.70 = R91.30.</p>
+                <p>All amounts are stored excluding VAT in the database. The <em>printed invoice amount</em> is authoritative — NettDesk never re-derives totals from tax rates applied to stored values, because floating-point rounding would cause cent-level discrepancies.</p>
+                <p>The LLM prompt instructs Claude to extract amounts <em>as shown</em> on the invoice, not pre-stripped of VAT. After extraction, NettDesk detects whether the invoice lines are VAT-inclusive (i.e. whether the sum of line totals approximately equals the invoice total and a tax total is also present). For VAT-inclusive lines, NettDesk back-calculates the ex-VAT base and derives the VAT amount by subtraction (gross − net) rather than multiplying the net by the tax rate. This avoids the cent-drift that occurs when rounding a back-calculated net before multiplying — for example, R700.00 inclusive at 15% would become R608.70 net, giving R608.70 × 15% = R91.31, totalling R700.01 instead of R700.00. Using subtraction instead gives exactly R700.00 − R608.70 = R91.30.</p>
             </article>
         </main>
 
