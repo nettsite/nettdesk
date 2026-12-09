@@ -153,6 +153,9 @@ class InvoiceEmailTemplateService
     {
         return [
             '{{amount}}' => 'Amount paid (currency + amount)',
+            '{{allocated}}' => 'Part of the payment applied to invoices (currency + amount)',
+            '{{credit}}' => 'Part of the payment held as credit (blank when there is none)',
+            '{{credit_message}}' => 'A sentence telling the client about the credit held (blank when there is none)',
             '{{date}}' => 'Date the payment was recorded (e.g. 23 Nov 2026)',
             '{{reference}}' => 'Payment reference (blank if not set)',
             '{{invoices}}' => 'Invoice number(s) the payment was applied to',
@@ -175,10 +178,17 @@ class InvoiceEmailTemplateService
             ->filter()
             ->implode(', ');
 
+        $heldCredit = $payment->heldCreditAmount();
+
         return [
             'client_name' => $payment->party?->displayName ?? '',
             'first_name' => $recipientFirstName,
             'amount' => $payment->currency.' '.number_format((float) $payment->total, 2),
+            'allocated' => $payment->currency.' '.number_format((float) $payment->total - $heldCredit, 2),
+            'credit' => $heldCredit > 0 ? $payment->currency.' '.number_format($heldCredit, 2) : '',
+            'credit_message' => $heldCredit > 0
+                ? 'A credit of '.$payment->currency.' '.number_format($heldCredit, 2).' is held on your account and will be applied to your next invoice.'
+                : '',
             'date' => $payment->issue_date ? $payment->issue_date->format('d M Y') : '',
             'reference' => $payment->reference ?? '',
             'invoices' => $invoiceNumbers,

@@ -346,7 +346,30 @@ class Document extends Model implements HasMedia
             'document_relationships',
             'child_document_id',
             'parent_document_id',
-        )->withPivot('relationship_type')->withTimestamps();
+        )->withPivot('relationship_type', 'amount')->withTimestamps();
+    }
+
+    /**
+     * The part of an inbound payment not allocated to any invoice, which is
+     * held as credit for the client. Zero for a payment recorded before
+     * allocation amounts were stored (null amounts): those were always fully
+     * allocated.
+     */
+    public function heldCreditAmount(): float
+    {
+        if ($this->document_type !== 'payment' || $this->direction !== 'inbound') {
+            return 0.0;
+        }
+
+        $links = $this->parentDocuments()->wherePivot('relationship_type', 'payment_for')->get();
+
+        if ($links->contains(fn (Document $invoice): bool => $invoice->pivot->amount === null)) {
+            return 0.0;
+        }
+
+        $allocated = $links->sum(fn (Document $invoice): float => (float) $invoice->pivot->amount);
+
+        return max(0.0, round((float) $this->total - $allocated, 2));
     }
 
     /** @return BelongsToMany<Document, $this> */

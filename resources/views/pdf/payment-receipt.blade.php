@@ -37,6 +37,8 @@
     $logoPath = $company->logo_path ? \Illuminate\Support\Facades\Storage::disk('public')->path($company->logo_path) : null;
     $companyLocality = trim(implode(', ', array_filter([$company->city, $company->state_province])).' '.$company->postal_code);
 
+    $heldCredit = $payment->heldCreditAmount();
+
     $business = $payment->party?->business;
     $address = $payment->party?->addresses()->where('is_active', true)->orderByDesc('is_primary')->first();
 @endphp
@@ -82,6 +84,10 @@
                     <tr><td>Receipt Number</td><td class="value">{{ $payment->document_number }}</td></tr>
                     <tr><td>Date</td><td class="value">{{ $payment->issue_date?->format('d/m/Y') }}</td></tr>
                     <tr><td>Amount Received</td><td class="value">{{ $money($payment->total) }}</td></tr>
+                    @if($heldCredit > 0)
+                        <tr><td>Allocated to Invoices</td><td class="value">{{ $money((float) $payment->total - $heldCredit) }}</td></tr>
+                        <tr><td>Credit Held</td><td class="value">{{ $money($heldCredit) }}</td></tr>
+                    @endif
                     @if($payment->reference)
                         <tr><td>Reference</td><td class="value">{{ $payment->reference }}</td></tr>
                     @endif
@@ -130,6 +136,12 @@
         </tfoot>
     @endif
 </table>
+
+@if($heldCredit > 0)
+    <div style="margin-top: 20px;">
+        A credit of {{ $money($heldCredit) }} is held on your account and will be applied to your next invoice.
+    </div>
+@endif
 
 <div class="footer">Thank you for your payment.</div>
 

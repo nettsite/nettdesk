@@ -4,6 +4,7 @@ use App\Mail\PaymentReceiptMail;
 use App\Modules\Accounting\Models\Account;
 use App\Modules\Billing\Models\BillingEmailTemplate;
 use App\Modules\Billing\Services\BillingService;
+use App\Modules\Billing\Services\InvoiceEmailTemplateService;
 use App\Modules\Billing\Settings\BillingSettings;
 use App\Modules\Core\Models\Document;
 use App\Modules\Core\Models\Party;
@@ -324,4 +325,97 @@ it('does not roll back the payment when sending the receipt fails', function ():
 
     expect($payment->exists)->toBeTrue()
         ->and($invoice->fresh()->balance_due)->toBe('0.00');
+});
+
+it('holds the excess of an overpayment as credit on the payment', function (): void {
+    Mail::fake();
+
+    $invoice = receiptSentInvoice(null, 500.00);
+
+    $payment = app(BillingService::class)->recordPayment($invoice, [
+        'amount' => 700.00,
+        'date' => now()->toDateString(),
+    ], null);
+
+    expect($payment->fresh()->heldCreditAmount())->toBe(200.00);
+});
+
+it('holds no credit for an exact payment or a payment recorded before allocation amounts existed', function (): void {
+    Mail::fake();
+
+    $exact = app(BillingService::class)->recordPayment(receiptSentInvoice(null, 500.00), [
+        'amount' => 500.00,
+        'date' => now()->toDateString(),
+    ], null);
+
+    expect($exact->fresh()->heldCreditAmount())->toBe(0.0);
+
+    // A legacy link has no allocation amount, so the payment counts as fully allocated.
+    $exact->parentDocuments()->updateExistingPivot($exact->parentDocuments()->first()->id, ['amount' => null]);
+
+    expect($exact->fresh()->heldCreditAmount())->toBe(0.0);
+});
+
+it('shows the allocated and credit amounts on the receipt PDF', function (): void {
+    Mail::fake();
+
+    $invoice = receiptSentInvoice(null, 500.00);
+
+    $payment = app(BillingService::class)->recordPayment($invoice, [
+        'amount' => 700.00,
+        'date' => now()->toDateString(),
+    ], null)->fresh();
+
+    $html = view('pdf.payment-receipt', [
+        'payment' => $payment,
+        'invoices' => $payment->parentDocuments()->wherePivot('relationship_type', 'payment_for')->get(),
+    ])->render();
+
+    expect($html)
+        ->toContain('Allocated to Invoices')
+        ->toContain('Credit Held')
+        ->toContain('700.00')
+        ->toContain('500.00')
+        ->toContain('200.00')
+        ->toContain('applied to your next invoice');
+});
+
+it('leaves the credit lines off the receipt PDF when there is no credit', function (): void {
+    Mail::fake();
+
+    $payment = app(BillingService::class)->recordPayment(receiptSentInvoice(null, 500.00), [
+        'amount' => 500.00,
+        'date' => now()->toDateString(),
+    ], null)->fresh();
+
+    $html = view('pdf.payment-receipt', [
+        'payment' => $payment,
+        'invoices' => $payment->parentDocuments()->wherePivot('relationship_type', 'payment_for')->get(),
+    ])->render();
+
+    expect($html)->not->toContain('Credit Held')->not->toContain('Allocated to Invoices');
+});
+
+it('fills the credit merge tags in the receipt email', function (): void {
+    Mail::fake();
+
+    BillingEmailTemplate::where('type', 'receipt')->update([
+        'body' => '<p>Paid {{amount}}, applied {{allocated}}, credit {{credit}}.</p><p>{{credit_message}}</p>',
+    ]);
+
+    $client = receiptClient();
+    receiptRecipient($client);
+
+    $payment = app(BillingService::class)->recordPayment(receiptSentInvoice($client, 500.00), [
+        'amount' => 700.00,
+        'date' => now()->toDateString(),
+    ], null)->fresh();
+
+    $rendered = app(InvoiceEmailTemplateService::class)->renderReceipt($payment, 'Robin');
+
+    expect($rendered['html'])
+        ->toContain('applied')
+        ->toContain('500.00')
+        ->toContain('200.00')
+        ->toContain('applied to your next invoice');
 });

@@ -48,7 +48,7 @@ class BillingEmailTemplateSeeder extends Seeder
                 'type' => 'receipt',
                 'name' => 'Payment Receipt',
                 'subject' => 'Payment received — {{invoices}}',
-                'body' => '<p>Hi {{client_name}},</p><p>Thank you, we\'ve received your payment of {{amount}} on {{date}}.</p><ul><li>Reference: {{reference}}</li><li>For invoice(s): {{invoices}}</li></ul><p>Your receipt is attached to this email.</p><p>Thank you for your business.</p>',
+                'body' => '<p>Hi {{client_name}},</p><p>Thank you, we\'ve received your payment of {{amount}} on {{date}}.</p><ul><li>Reference: {{reference}}</li><li>For invoice(s): {{invoices}}</li></ul><p>{{credit_message}}</p><p>Your receipt is attached to this email.</p><p>Thank you for your business.</p>',
                 'offset_days' => null,
                 'enabled' => true,
             ],
