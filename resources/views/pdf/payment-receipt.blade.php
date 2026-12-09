@@ -101,37 +101,40 @@
 <table class="items" style="margin-top: 34px;">
     <thead>
         <tr>
-            <th style="width: 24%;">Invoice</th>
-            <th style="width: 18%;">Date</th>
-            <th style="width: 18%;">Due Date</th>
-            <th class="right" style="width: 13%;">Amount</th>
-            <th class="right" style="width: 13%;">Paid</th>
-            <th class="right" style="width: 14%;">Due</th>
+            <th style="width: 14%;">Invoice</th>
+            <th style="width: 14%;">Date</th>
+            <th style="width: 14%;">Due Date</th>
+            <th class="right" style="width: 15%;">Invoice Amount</th>
+            <th class="right" style="width: 15%;">Outstanding Before</th>
+            <th class="right" style="width: 14%;">Allocated</th>
+            <th class="right" style="width: 14%;">Balance</th>
         </tr>
     </thead>
     <tbody>
-        @forelse($invoices as $invoice)
+        @forelse($lines as $line)
             <tr>
-                <td>{{ $invoice->document_number }}</td>
-                <td>{{ $invoice->issue_date?->format('d/m/Y') }}</td>
-                <td>{{ $invoice->due_date?->format('d/m/Y') }}</td>
-                <td class="right">{{ $money($invoice->total) }}</td>
-                <td class="right">{{ $money($invoice->amount_paid) }}</td>
-                <td class="right">{{ $money(max(0, (float) $invoice->balance_due)) }}</td>
+                <td>{{ $line['invoice']->document_number }}</td>
+                <td>{{ $line['invoice']->issue_date?->format('d/m/Y') }}</td>
+                <td>{{ $line['invoice']->due_date?->format('d/m/Y') }}</td>
+                <td class="right">{{ $money($line['invoice']->total) }}</td>
+                <td class="right">{{ $money($line['outstanding_before']) }}</td>
+                <td class="right">{{ $money($line['allocated']) }}</td>
+                <td class="right">{{ $money($line['balance']) }}</td>
             </tr>
         @empty
             <tr>
-                <td colspan="6">—</td>
+                <td colspan="7">—</td>
             </tr>
         @endforelse
     </tbody>
-    @if($invoices->isNotEmpty())
+    @if($lines->isNotEmpty())
         <tfoot>
             <tr>
                 <td colspan="3" style="background: #f5f5f5; padding: 10px 14px; font-weight: bold;">Total</td>
-                <td class="right" style="background: #f5f5f5; padding: 10px 14px; font-weight: bold;">{{ $money($invoices->sum('total')) }}</td>
-                <td class="right" style="background: #f5f5f5; padding: 10px 14px; font-weight: bold;">{{ $money($invoices->sum('amount_paid')) }}</td>
-                <td class="right" style="background: #f5f5f5; padding: 10px 14px; font-weight: bold;">{{ $money($invoices->sum(fn ($i) => max(0, (float) $i->balance_due))) }}</td>
+                <td class="right" style="background: #f5f5f5; padding: 10px 14px; font-weight: bold;">{{ $money($lines->sum(fn ($line) => (float) $line['invoice']->total)) }}</td>
+                <td class="right" style="background: #f5f5f5; padding: 10px 14px; font-weight: bold;">{{ $money($lines->sum('outstanding_before')) }}</td>
+                <td class="right" style="background: #f5f5f5; padding: 10px 14px; font-weight: bold;">{{ $money($lines->sum('allocated')) }}</td>
+                <td class="right" style="background: #f5f5f5; padding: 10px 14px; font-weight: bold;">{{ $money($lines->sum('balance')) }}</td>
             </tr>
         </tfoot>
     @endif

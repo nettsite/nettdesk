@@ -17,6 +17,7 @@ use App\Modules\Core\Settings\CurrencySettings;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -518,16 +519,73 @@ class BillingService
     }
 
     /**
+     * One row per invoice the payment was allocated to, for the receipt: the
+     * invoice amount, what was still owed just before this payment, what this
+     * payment took off it, and what is left. Worked out as at the payment, so
+     * regenerating a receipt later is not thrown off by later payments.
+     *
+     * Payments recorded before allocation amounts were stored fall back to the
+     * invoice's current balance.
+     *
+     * @return Collection<int, array{invoice: Document, outstanding_before: float, allocated: float, balance: float}>
+     */
+    public function receiptLines(Document $payment): Collection
+    {
+        $invoices = $payment->parentDocuments()->wherePivot('relationship_type', 'payment_for')->get();
+
+        // Date, then creation time, then payment number: payments recorded in the
+        // same second still have an order.
+        $orderKey = fn (mixed $issueDate, mixed $createdAt, ?string $number): array => [
+            Carbon::parse($issueDate)->toDateString(),
+            Carbon::parse($createdAt)->getTimestamp(),
+            ctype_digit((string) $number) ? (int) $number : 0,
+        ];
+        $paymentKey = $orderKey($payment->issue_date, $payment->created_at, $payment->document_number);
+
+        return $invoices->map(function (Document $invoice) use ($payment, $invoices, $paymentKey, $orderKey): array {
+            $others = DocumentRelationship::query()
+                ->join('documents as other_payments', 'other_payments.id', '=', 'document_relationships.child_document_id')
+                ->where('document_relationships.parent_document_id', $invoice->id)
+                ->where('document_relationships.relationship_type', 'payment_for')
+                ->where('document_relationships.child_document_id', '!=', $payment->id)
+                ->whereNull('other_payments.deleted_at')
+                ->get(['document_relationships.amount', 'other_payments.issue_date', 'other_payments.created_at', 'other_payments.document_number']);
+
+            $allocated = $invoice->pivot->amount;
+
+            if ($allocated !== null && $others->every(fn ($other): bool => $other->amount !== null)) {
+                $paidEarlier = $others
+                    ->filter(fn ($other): bool => $orderKey($other->issue_date, $other->created_at, $other->document_number) < $paymentKey)
+                    ->sum(fn ($other): float => (float) $other->amount);
+
+                $before = max(0.0, round((float) $invoice->total - (float) $invoice->credits_applied - $paidEarlier, 2));
+                $allocated = (float) $allocated;
+                $balance = max(0.0, round($before - $allocated, 2));
+            } else {
+                $allocated = $invoices->count() === 1 ? (float) $payment->total : (float) $invoice->amount_paid;
+                $balance = max(0.0, (float) $invoice->balance_due);
+                $before = round($balance + $allocated, 2);
+            }
+
+            return [
+                'invoice' => $invoice,
+                'outstanding_before' => $before,
+                'allocated' => $allocated,
+                'balance' => $balance,
+            ];
+        })->values();
+    }
+
+    /**
      * Generate a PDF receipt for the payment and store it in the payment_receipt media collection.
      */
     public function generateReceiptPdf(Document $payment): void
     {
         $payment->load('party.business', 'party.addresses');
-        $invoices = $payment->parentDocuments()->wherePivot('relationship_type', 'payment_for')->get();
 
         $pdf = Pdf::loadView('pdf.payment-receipt', [
             'payment' => $payment,
-            'invoices' => $invoices,
+            'lines' => $this->receiptLines($payment),
         ]);
 
         $payment->clearMediaCollection('payment_receipt');

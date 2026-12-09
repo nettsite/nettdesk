@@ -368,7 +368,7 @@ it('shows the allocated and credit amounts on the receipt PDF', function (): voi
 
     $html = view('pdf.payment-receipt', [
         'payment' => $payment,
-        'invoices' => $payment->parentDocuments()->wherePivot('relationship_type', 'payment_for')->get(),
+        'lines' => app(BillingService::class)->receiptLines($payment),
     ])->render();
 
     expect($html)
@@ -390,7 +390,7 @@ it('leaves the credit lines off the receipt PDF when there is no credit', functi
 
     $html = view('pdf.payment-receipt', [
         'payment' => $payment,
-        'invoices' => $payment->parentDocuments()->wherePivot('relationship_type', 'payment_for')->get(),
+        'lines' => app(BillingService::class)->receiptLines($payment),
     ])->render();
 
     expect($html)->not->toContain('Credit Held')->not->toContain('Allocated to Invoices');
@@ -431,4 +431,97 @@ it('lists every invoice and receipt email tag in the NettMail template editor', 
         ->all();
 
     expect(config('nettmail.extra_merge_tags'))->toHaveKeys($tags);
+});
+
+it('works out each receipt line as at the payment: invoice amount, outstanding before, allocated and balance', function (): void {
+    Mail::fake();
+
+    $invoice = receiptSentInvoice(null, 1000.00);
+
+    $first = app(BillingService::class)->recordPayment($invoice, ['amount' => 400.00, 'date' => now()->toDateString()], null);
+    $second = app(BillingService::class)->recordPayment($invoice->fresh(), ['amount' => 300.00, 'date' => now()->toDateString()], null);
+
+    $firstLine = app(BillingService::class)->receiptLines($first->fresh())->sole();
+    $secondLine = app(BillingService::class)->receiptLines($second->fresh())->sole();
+
+    // The first receipt is not thrown off by the later payment.
+    expect($firstLine['outstanding_before'])->toBe(1000.00)
+        ->and($firstLine['allocated'])->toBe(400.00)
+        ->and($firstLine['balance'])->toBe(600.00)
+        ->and($secondLine['outstanding_before'])->toBe(600.00)
+        ->and($secondLine['allocated'])->toBe(300.00)
+        ->and($secondLine['balance'])->toBe(300.00);
+});
+
+it('shows only what the invoice owed as allocated when a payment overpays it', function (): void {
+    Mail::fake();
+
+    $payment = app(BillingService::class)->recordPayment(receiptSentInvoice(null, 500.00), [
+        'amount' => 700.00,
+        'date' => now()->toDateString(),
+    ], null);
+
+    $line = app(BillingService::class)->receiptLines($payment->fresh())->sole();
+
+    expect($line['outstanding_before'])->toBe(500.00)
+        ->and($line['allocated'])->toBe(500.00)
+        ->and($line['balance'])->toBe(0.0);
+});
+
+it('gives one receipt line per invoice for a payment across several invoices', function (): void {
+    Mail::fake();
+
+    $client = receiptClient();
+    $one = receiptSentInvoice($client, 500.00);
+    $two = receiptSentInvoice($client, 300.00);
+
+    $payment = app(BillingService::class)->recordPaymentForInvoices([
+        ['invoice' => $one, 'amount' => 500.00],
+        ['invoice' => $two, 'amount' => 100.00],
+    ], ['date' => now()->toDateString()]);
+
+    $lines = app(BillingService::class)->receiptLines($payment->fresh())->keyBy(fn (array $line) => $line['invoice']->id);
+
+    expect($lines)->toHaveCount(2)
+        ->and($lines[$one->id]['balance'])->toBe(0.0)
+        ->and($lines[$two->id]['outstanding_before'])->toBe(300.00)
+        ->and($lines[$two->id]['allocated'])->toBe(100.00)
+        ->and($lines[$two->id]['balance'])->toBe(200.00);
+});
+
+it('falls back to the current balance for a payment recorded before allocation amounts existed', function (): void {
+    Mail::fake();
+
+    $invoice = receiptSentInvoice(null, 1000.00);
+    $payment = app(BillingService::class)->recordPayment($invoice, ['amount' => 400.00, 'date' => now()->toDateString()], null);
+    $payment->parentDocuments()->updateExistingPivot($invoice->id, ['amount' => null]);
+
+    $line = app(BillingService::class)->receiptLines($payment->fresh())->sole();
+
+    expect($line['allocated'])->toBe(400.00)
+        ->and($line['balance'])->toBe(600.00)
+        ->and($line['outstanding_before'])->toBe(1000.00);
+});
+
+it('labels the receipt invoice columns with the amounts a client needs', function (): void {
+    Mail::fake();
+
+    $payment = app(BillingService::class)->recordPayment(receiptSentInvoice(null, 1000.00), [
+        'amount' => 400.00,
+        'date' => now()->toDateString(),
+    ], null)->fresh();
+
+    $html = view('pdf.payment-receipt', [
+        'payment' => $payment,
+        'lines' => app(BillingService::class)->receiptLines($payment),
+    ])->render();
+
+    expect($html)
+        ->toContain('Invoice Amount')
+        ->toContain('Outstanding Before')
+        ->toContain('Allocated')
+        ->toContain('Balance')
+        ->toContain('1,000.00')
+        ->toContain('400.00')
+        ->toContain('600.00');
 });
