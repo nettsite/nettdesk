@@ -36,6 +36,20 @@ class DocumentService
         DB::transaction(function () use ($doc, $by) {
             $this->transition($doc, 'sent', $by, 'Invoice sent to client.');
             $this->stampTaxAccount($doc);
+
+            // Client credit applied while the invoice was still a draft
+            // (BillingService::applyClientCredit()) means it goes out already
+            // part or fully paid.
+            $doc->refresh();
+
+            if ((float) $doc->amount_paid > 0) {
+                $this->transition(
+                    $doc,
+                    (float) $doc->balance_due <= 0 ? 'paid' : 'partially_paid',
+                    $by,
+                    'Client credit applied on sending.',
+                );
+            }
         });
     }
 

@@ -123,27 +123,125 @@ class BillingService
             );
         }
 
-        $this->generatePdf($invoice);
+        // One transaction so a failed send leaves no credit applied to a draft
+        // that never went out.
+        DB::transaction(function () use ($invoice, $by, $recipientEmails): void {
+            // Before the PDF and email are built, so both show the credit.
+            if ($invoice->status === 'draft') {
+                $this->applyClientCredit($invoice, $by);
+            }
 
-        $invoice->refresh();
+            $this->generatePdf($invoice);
 
-        $templates = app(InvoiceEmailTemplateService::class);
+            $invoice->refresh();
 
-        // Rendered per recipient: {{first_name}} is the contact receiving that copy.
-        foreach ($recipientEmails as $email) {
-            $firstName = (string) Person::where('email', $email)->value('first_name');
-            $rendered = $templates->render($invoice, null, $firstName);
+            $templates = app(InvoiceEmailTemplateService::class);
 
-            Mail::mailer('nettmail')->to($email)->send(new SalesInvoiceMail($invoice, $rendered['subject'], $rendered['html']));
-        }
+            // Rendered per recipient: {{first_name}} is the contact receiving that copy.
+            foreach ($recipientEmails as $email) {
+                $firstName = (string) Person::where('email', $email)->value('first_name');
+                $rendered = $templates->render($invoice, null, $firstName);
 
-        if ($invoice->status === 'draft') {
-            app(DocumentService::class)->markAsSent($invoice, $by);
-        } else {
-            app(DocumentService::class)->recordResend($invoice, $by);
-        }
+                Mail::mailer('nettmail')->to($email)->send(new SalesInvoiceMail($invoice, $rendered['subject'], $rendered['html']));
+            }
+
+            if ($invoice->status === 'draft') {
+                app(DocumentService::class)->markAsSent($invoice, $by);
+            } else {
+                app(DocumentService::class)->recordResend($invoice, $by);
+            }
+        });
 
         return $invoice->refresh();
+    }
+
+    /**
+     * Apply the client's held credit (the unallocated part of earlier
+     * overpayments, oldest first) to an invoice that is not yet settled.
+     * Credit larger than the invoice carries to the next one; credit smaller
+     * than it is a part payment. No posting is needed: the payment already
+     * credited the client's AR for its full total.
+     *
+     * @return float The amount of credit applied.
+     */
+    public function applyClientCredit(Document $invoice, ?User $by = null): float
+    {
+        if ($invoice->document_type !== 'sales_invoice'
+            || ! in_array($invoice->status, ['draft', 'sent', 'partially_paid'], true)
+            || $invoice->party_id === null
+            || $invoice->is_foreign_currency) {
+            return 0.0;
+        }
+
+        return DB::transaction(function () use ($invoice, $by): float {
+            $remaining = round((float) $invoice->total - (float) $invoice->amount_paid - (float) $invoice->credits_applied, 2);
+
+            if ($remaining <= 0) {
+                return 0.0;
+            }
+
+            $payments = Document::query()
+                ->where('document_type', 'payment')
+                ->where('direction', 'inbound')
+                ->where('party_id', $invoice->party_id)
+                ->where('currency', $invoice->currency)
+                // Only payments written with allocation amounts can hold credit
+                // (see Document::heldCreditAmount()).
+                ->whereNotExists(fn ($query) => $query->select(DB::raw(1))
+                    ->from('document_relationships')
+                    ->whereColumn('document_relationships.child_document_id', 'documents.id')
+                    ->where('document_relationships.relationship_type', 'payment_for')
+                    ->whereNull('document_relationships.amount'))
+                ->whereRaw('documents.total > COALESCE((SELECT SUM(amount) FROM document_relationships WHERE child_document_id = documents.id AND relationship_type = ?), 0)', ['payment_for'])
+                ->orderBy('issue_date')
+                ->orderBy('created_at')
+                ->lockForUpdate()
+                ->get();
+
+            $applied = 0.0;
+
+            foreach ($payments as $payment) {
+                $take = min($payment->heldCreditAmount(), $remaining);
+
+                if ($take <= 0) {
+                    continue;
+                }
+
+                $link = DocumentRelationship::firstOrNew([
+                    'parent_document_id' => $invoice->id,
+                    'child_document_id' => $payment->id,
+                    'relationship_type' => 'payment_for',
+                ]);
+                $link->amount = round((float) $link->amount + $take, 2);
+                $link->save();
+
+                $invoice->amount_paid = (float) $invoice->amount_paid + $take;
+                $invoice->recalculateBalance();
+
+                if (in_array($invoice->status, ['sent', 'partially_paid'], true)) {
+                    $invoice->status = (float) $invoice->balance_due <= 0 ? 'paid' : 'partially_paid';
+                }
+
+                $invoice->saveQuietly();
+
+                app(DocumentService::class)->recordActivity(
+                    $invoice,
+                    $by,
+                    'credit_applied',
+                    "Client credit of {$invoice->currency} {$take} from payment {$payment->document_number} applied.",
+                    ['amount' => $take, 'payment_id' => $payment->id],
+                );
+
+                $applied += $take;
+                $remaining = round($remaining - $take, 2);
+
+                if ($remaining <= 0) {
+                    break;
+                }
+            }
+
+            return $applied;
+        });
     }
 
     /**
