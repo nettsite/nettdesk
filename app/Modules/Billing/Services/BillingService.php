@@ -19,6 +19,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 
@@ -152,9 +153,19 @@ class BillingService
      */
     public function recordPayment(Document $invoice, array $data, ?User $by): Document
     {
+        $received = (float) $data['amount'];
+        $balanceDue = (float) $invoice->balance_due;
+
+        // Anything above the balance is an overpayment: the invoice takes only
+        // what it owes and the rest is held as client credit. The cent of
+        // tolerance matches the guard in DocumentService::recordPayment().
+        // An invoice with nothing owing is not split: its status check in
+        // recordPaymentForInvoices() rejects the payment.
+        $allocated = $balanceDue > 0 && $received - $balanceDue > 0.01 ? $balanceDue : $received;
+
         return $this->recordPaymentForInvoices(
-            [['invoice' => $invoice, 'amount' => (float) $data['amount']]],
-            $data,
+            [['invoice' => $invoice, 'amount' => $allocated]],
+            $data + ['received_amount' => $received],
         );
     }
 
@@ -165,8 +176,14 @@ class BillingService
      * then delegates each invoice's amount/balance update to
      * DocumentService::recordPayment().
      *
+     * The payment document is for the full amount received (`received_amount`,
+     * defaulting to the sum of the allocations). Whatever exceeds the
+     * allocations is held as client credit: the postings view already credits
+     * AR for the payment's full total, so the excess sits in the client's AR
+     * account until it is applied to an invoice.
+     *
      * @param  array<int, array{invoice: Document, amount: float}>  $allocations
-     * @param  array{date: string, reference?: string|null, contra_account_id?: string|null}  $data
+     * @param  array{date: string, reference?: string|null, contra_account_id?: string|null, received_amount?: float}  $data
      */
     public function recordPaymentForInvoices(array $allocations, array $data): Document
     {
@@ -184,7 +201,12 @@ class BillingService
         $date = Carbon::parse($data['date']);
         $reference = $data['reference'] ?? null;
         $bankAccountId = $data['contra_account_id'] ?? $this->billingSettings->default_contra_account_id;
-        $total = array_sum(array_map(fn (array $a): float => (float) $a['amount'], $allocations));
+        $allocatedTotal = array_sum(array_map(fn (array $a): float => (float) $a['amount'], $allocations));
+        $total = (float) ($data['received_amount'] ?? $allocatedTotal);
+
+        if ($total - $allocatedTotal < -0.005) {
+            throw new InvalidArgumentException('The amount received cannot be less than the amount allocated to invoices.');
+        }
 
         app(DocumentService::class)->assertValidContraAccount($bankAccountId);
 
@@ -224,6 +246,7 @@ class BillingService
                     'parent_document_id' => $invoice->id,
                     'child_document_id' => $payment->id,
                     'relationship_type' => 'payment_for',
+                    'amount' => $amount,
                 ]);
 
                 app(DocumentService::class)->recordPayment($invoice, $amount, $date, $reference);

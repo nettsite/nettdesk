@@ -40,19 +40,75 @@ function sipSentInvoice($client = null): Document
     return $doc->fresh();
 }
 
-it('rejects a payment exceeding the balance due', function () {
+it('still rejects an overpayment recorded directly against an invoice', function () {
     $invoice = sipSentInvoice(); // total 1000.00
 
-    expect(fn () => app(BillingService::class)->recordPayment($invoice, [
-        'amount' => 1500.00,
-        'date' => '2026-05-10',
-    ], null))->toThrow(InvalidArgumentException::class, 'exceeds the balance due');
+    expect(fn () => app(DocumentService::class)->recordPayment($invoice, 1500.00, now()))
+        ->toThrow(InvalidArgumentException::class, 'exceeds the balance due');
 
     $fresh = $invoice->fresh();
     expect((float) $fresh->amount_paid)->toBe(0.0)
-        ->and($fresh->status)->toBe('sent')
-        // Transaction rollback: no orphaned payment document.
-        ->and(Document::where('document_type', 'payment')->count())->toBe(0);
+        ->and($fresh->status)->toBe('sent');
+});
+
+it('accepts an overpayment: the invoice is paid and the excess is held as credit', function () {
+    $invoice = sipSentInvoice(); // total 1000.00
+
+    $payment = app(BillingService::class)->recordPayment($invoice, [
+        'amount' => 1500.00,
+        'date' => '2026-05-10',
+    ], null);
+
+    $fresh = $invoice->fresh();
+    expect((float) $fresh->amount_paid)->toBe(1000.00)
+        ->and((float) $fresh->balance_due)->toBe(0.0)
+        ->and($fresh->status)->toBe('paid')
+        // One payment document for the full amount received.
+        ->and(Document::where('document_type', 'payment')->count())->toBe(1)
+        ->and((float) $payment->total)->toBe(1500.00);
+
+    $link = DocumentRelationship::where('child_document_id', $payment->id)
+        ->where('relationship_type', 'payment_for')
+        ->sole();
+
+    expect($link->parent_document_id)->toBe($invoice->id)
+        ->and((float) $link->amount)->toBe(1000.00);
+});
+
+it('does not hold a cent of credit for a one-cent overpayment', function () {
+    $invoice = sipSentInvoice(); // total 1000.00
+
+    $payment = app(BillingService::class)->recordPayment($invoice, [
+        'amount' => 1000.01,
+        'date' => '2026-05-10',
+    ], null);
+
+    $link = DocumentRelationship::where('child_document_id', $payment->id)->sole();
+
+    expect((float) $link->amount)->toBe(1000.01)
+        ->and($invoice->fresh()->status)->toBe('paid');
+});
+
+it('rejects a payment against an already paid invoice', function () {
+    $invoice = sipSentInvoice();
+    app(BillingService::class)->recordPayment($invoice, ['amount' => 1000.00, 'date' => '2026-05-10'], null);
+
+    expect(fn () => app(BillingService::class)->recordPayment($invoice->fresh(), [
+        'amount' => 50.00,
+        'date' => '2026-05-11',
+    ], null))->toThrow(RuntimeException::class, 'Cannot record payment against a paid invoice');
+
+    // Rolled back: still just the one payment document.
+    expect(Document::where('document_type', 'payment')->count())->toBe(1);
+});
+
+it('rejects a received amount below the amount allocated to invoices', function () {
+    $invoice = sipSentInvoice();
+
+    expect(fn () => app(BillingService::class)->recordPaymentForInvoices(
+        [['invoice' => $invoice, 'amount' => 1000.00]],
+        ['date' => '2026-05-10', 'received_amount' => 900.00],
+    ))->toThrow(InvalidArgumentException::class, 'cannot be less');
 });
 
 it('rejects a zero or negative payment amount', function () {
@@ -222,6 +278,26 @@ it('records payment through the Volt UI', function () {
         ->assertSet('showPaymentModal', false);
 
     expect($invoice->fresh()->status)->toBe('paid');
+});
+
+it('records an overpayment through the UI and tells the user how it will be split', function () {
+    $invoice = sipSentInvoice(); // total 1000.00
+    $user = User::factory()->create();
+    $user->givePermissionTo(['documents-view-any', 'documents-view', 'can-record-payments']);
+    $this->actingAs($user);
+
+    Livewire::test('pages.sales-invoices.index')
+        ->call('openDetail', $invoice->id)
+        ->call('openPaymentModal')
+        ->set('paymentForm.amount', '1250.00')
+        ->assertSee('is held as credit for the client')
+        ->set('paymentForm.date', now()->toDateString())
+        ->call('submitPayment')
+        ->assertHasNoErrors()
+        ->assertSet('showPaymentModal', false);
+
+    expect($invoice->fresh()->status)->toBe('paid')
+        ->and((float) Document::where('document_type', 'payment')->sole()->total)->toBe(1250.00);
 });
 
 it('forbids recording payment without permission', function () {

@@ -1745,13 +1745,24 @@ new #[Layout('components.layout.app')] class extends Component
 <flux:modal name="record-payment" wire:model.self="showPaymentModal" class="w-[440px]">
     <div class="p-6">
         <flux:heading size="lg" class="font-semibold mb-1">Record Payment</flux:heading>
-        <p class="text-sm text-ink-soft mb-5">Record a payment received against this invoice.</p>
+        <p class="text-sm text-ink-soft mb-5">Record a payment received against this invoice. Anything above the balance due is held as credit for the client.</p>
 
         <div class="space-y-4">
             <flux:field>
                 <flux:label>Amount <span class="text-danger">*</span></flux:label>
-                <flux:input type="number" wire:model="paymentForm.amount" step="0.01" min="0.01" placeholder="0.00" />
+                <flux:input type="number" wire:model.live.debounce.400ms="paymentForm.amount" step="0.01" min="0.01" placeholder="0.00" />
                 @error('paymentForm.amount') <flux:error>{{ $message }}</flux:error> @enderror
+                @php
+                    $paymentDoc = $showPaymentModal && $detailId ? Document::find($detailId) : null;
+                    $paymentBalance = $paymentDoc ? (float) $paymentDoc->balance_due : 0.0;
+                    $paymentExcess = round((float) ($paymentForm['amount'] ?? 0) - $paymentBalance, 2);
+                @endphp
+                @if($paymentDoc && $paymentExcess > 0.01)
+                    <p class="text-sm text-ink-soft mt-1">
+                        {{ $paymentDoc->currency }} {{ number_format($paymentBalance, 2) }} is applied to this invoice and
+                        {{ $paymentDoc->currency }} {{ number_format($paymentExcess, 2) }} is held as credit for the client.
+                    </p>
+                @endif
             </flux:field>
 
             <flux:field>

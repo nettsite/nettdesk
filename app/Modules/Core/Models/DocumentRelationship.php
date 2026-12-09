@@ -14,7 +14,16 @@ class DocumentRelationship extends Model
         'parent_document_id',
         'child_document_id',
         'relationship_type',
+        'amount',
     ];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'amount' => 'decimal:2',
+        ];
+    }
 
     /** @return BelongsTo<Document, $this> */
     public function parentDocument(): BelongsTo

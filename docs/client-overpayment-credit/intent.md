@@ -11,9 +11,13 @@ When a client overpays an invoice:
 2. The part that is outstanding on the invoice is allocated to that invoice.
 3. The excess is held as a credit on the client.
 4. A receipt for the full amount is sent. It shows the amount allocated to the invoice and the amount that is now a credit.
-5. The credit is applied automatically, at creation, to the next invoice generated for that client, whether it is a repeat (recurring) invoice or a normal manual invoice.
-6. If the credit is larger than that invoice's total, it is applied up to the invoice total and the remainder carries forward to the following invoice.
+5. The credit is applied automatically when the next invoice for that client is sent (the point where its total is final), whether it is a repeat (recurring) invoice or a normal manual invoice.
+6. If the credit is larger than that invoice's total, it is applied up to the invoice total and the remainder carries forward to the following invoice. If it is smaller, it is applied as a part payment and the invoice shows the balance still due.
 7. If there is no open invoice to allocate to (for example the invoice is already fully paid), the whole payment is held as client credit.
+8. A held credit can be applied by the user to a chosen existing unpaid invoice, or refunded to the client.
+9. A credit note also generates a held credit for the client, regardless of where the credited invoice's payment came from. (Second phase, after overpayments.)
+
+The primary route is the "Record Payment" action on a sales invoice. Bank statements will no longer generate transactions, and the InvoiceNinja import is unaffected (it keeps rejecting overpayments).
 
 Success criteria:
 - An overpayment is accepted and is no longer rejected.
@@ -35,8 +39,7 @@ Success criteria:
 - Must follow the project's safety rules: no destructive operations against the real database; the user runs any migration.
 
 ## Open questions
-- How should the credit be recorded in the ledger and on the client: a liability account, a customer-credit balance, or reuse of the existing credit-note mechanism (`credits_applied`, `applyCreditNote()`)?
-- Should the user be able to refund the credit or apply it to a different invoice manually before the next one is generated?
-- Which invoice counts as "next": the next one created, or the next one issued or sent?
-- Does automatic application also run on invoices created from the Ninja import or other bulk paths?
+Decided: the credit stays in the client's AR account (the payment document is for the full amount received, so AR is already credited and no new postings are needed). "Next invoice" means the next one sent. A paid or part-paid invoice cannot be cancelled, so there is no allocation reversal to handle.
+
 - Should the credit show on the invoice PDF, the client detail page, or both?
+- How does a refund post to the ledger (the outbound payment branch of the `postings` view is payable-side)?
