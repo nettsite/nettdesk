@@ -283,12 +283,16 @@ class BillingService
             ->where('party_id', $partyId)
             ->where('currency', $currency)
             ->where(fn (Builder $query) => $query
-                ->where(fn (Builder $payment) => $payment->where('document_type', 'payment')->where('direction', 'inbound'))
+                ->where(fn (Builder $payment) => $payment->where('document_type', 'payment')->where('direction', 'inbound')->where('source', 'manual'))
                 ->orWhere(fn (Builder $creditNote) => $creditNote->where('document_type', 'credit_note')
                     ->whereExists(fn ($balance) => $balance->select(DB::raw(1))
                         ->from('document_balances')
                         ->whereColumn('document_balances.document_id', 'documents.id')
-                        ->where('document_balances.status', 'applied'))))
+                        ->where('document_balances.status', 'applied'))
+                    ->whereExists(fn ($link) => $link->select(DB::raw(1))
+                        ->from('document_relationships')
+                        ->whereColumn('document_relationships.child_document_id', 'documents.id')
+                        ->where('document_relationships.relationship_type', 'credited_by'))))
             ->whereRaw("NOT EXISTS (SELECT 1 FROM document_relationships r WHERE r.child_document_id = documents.id AND r.relationship_type = {$linkType} AND r.amount IS NULL)")
             ->whereRaw("documents.total > COALESCE((SELECT SUM(r.amount) FROM document_relationships r WHERE r.child_document_id = documents.id AND r.relationship_type = {$linkType}), 0) + COALESCE((SELECT SUM(r.amount) FROM document_relationships r WHERE r.parent_document_id = documents.id AND r.relationship_type = 'refund_for'), 0)")
             ->orderBy('issue_date')
@@ -408,20 +412,45 @@ class BillingService
      * AR for the payment's full total, so the excess sits in the client's AR
      * account until it is applied to an invoice.
      *
+     * With no allocations, pass `party_id` and `received_amount`: the whole
+     * payment is then held as client credit.
+     *
      * @param  array<int, array{invoice: Document, amount: float}>  $allocations
-     * @param  array{date: string, reference?: string|null, contra_account_id?: string|null, received_amount?: float}  $data
+     * @param  array{date: string, reference?: string|null, contra_account_id?: string|null, received_amount?: float, party_id?: string}  $data
      */
     public function recordPaymentForInvoices(array $allocations, array $data): Document
     {
-        if ($allocations === []) {
-            throw new RuntimeException('A payment must cover at least one invoice.');
+        // With no invoices the whole payment is held as client credit, so the
+        // client and the amount received must be given.
+        if ($allocations === [] && (! isset($data['party_id']) || (float) ($data['received_amount'] ?? 0) <= 0)) {
+            throw new RuntimeException('A payment must cover at least one invoice, or state the client and the amount received.');
         }
 
         $invoices = array_map(fn (array $a): Document => $a['invoice'], $allocations);
-        $firstInvoice = $invoices[0];
+        $firstInvoice = $invoices[0] ?? null;
 
         if (collect($invoices)->pluck('party_id')->unique()->count() > 1) {
             throw new RuntimeException('All invoices in a single payment must belong to the same client.');
+        }
+
+        if ($firstInvoice === null) {
+            $partyId = $data['party_id'];
+            $clientRelationship = Party::findOrFail($partyId)->relationships()->where('relationship_type', 'client')->first();
+            $receivableAccountId = $clientRelationship?->default_receivable_account_id
+                ?? $this->billingSettings->default_receivable_account_id;
+            $currency = $this->currencySettings->base_currency;
+            $exchangeRate = 1.0;
+
+            // With no invoice to take the account from, a missing one would
+            // leave the payment out of the ledger and the credit with it.
+            if ($receivableAccountId === null) {
+                throw new RuntimeException('The client has no receivable account, so the payment cannot be posted.');
+            }
+        } else {
+            $partyId = $firstInvoice->party_id;
+            $receivableAccountId = $firstInvoice->receivable_account_id;
+            $currency = $firstInvoice->currency;
+            $exchangeRate = $firstInvoice->exchange_rate ?? 1.0;
         }
 
         $date = Carbon::parse($data['date']);
@@ -438,19 +467,19 @@ class BillingService
 
         // Transactional so a rejected payment (e.g. overpayment guard in
         // DocumentService) doesn't leave an orphaned payment document behind.
-        $payment = DB::transaction(function () use ($allocations, $firstInvoice, $total, $date, $reference, $bankAccountId) {
+        $payment = DB::transaction(function () use ($allocations, $partyId, $currency, $exchangeRate, $receivableAccountId, $total, $date, $reference, $bankAccountId) {
             $payment = Document::create([
                 'document_type' => 'payment',
                 'direction' => 'inbound',
                 'status' => 'draft',
-                'party_id' => $firstInvoice->party_id,
+                'party_id' => $partyId,
                 'issue_date' => $date->toDateString(),
-                'currency' => $firstInvoice->currency,
-                'exchange_rate' => $firstInvoice->exchange_rate ?? 1.0,
+                'currency' => $currency,
+                'exchange_rate' => $exchangeRate,
                 'subtotal' => $total,
                 'tax_total' => 0,
                 'total' => $total,
-                'receivable_account_id' => $firstInvoice->receivable_account_id,
+                'receivable_account_id' => $receivableAccountId,
                 'contra_account_id' => $bankAccountId,
                 'source' => 'manual',
                 'reference' => $reference,

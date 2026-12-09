@@ -407,8 +407,10 @@ new #[Layout('components.layout.app')] class extends Component
                 $openInvoices = Document::salesInvoices()
                     ->where('party_id', $detail->party_id)
                     ->joinBalance()
-                    ->whereIn('document_balances.status', ['sent', 'partially_paid'])
-                    ->where('document_balances.balance_due', '>', 0)
+                    // Paid invoices too: a credit note raised for an invoice
+                    // already settled has nothing left to reduce, so all of it
+                    // becomes credit held for the client.
+                    ->whereIn('document_balances.status', ['sent', 'partially_paid', 'paid'])
                     ->orderBy('documents.issue_date')
                     ->with('balance')
                     ->get(['documents.id', 'documents.document_number', 'documents.currency']);
@@ -430,6 +432,7 @@ new #[Layout('components.layout.app')] class extends Component
                 ? Party::clients()->with('business')->get()
                 : collect(),
             'detail' => $detail,
+            'creditHeld' => $detail?->status === 'applied' ? $detail->heldCreditAmount() : 0.0,
             'lines' => $lines,
             'accounts' => $accounts,
             'openInvoices' => $openInvoices,
@@ -699,6 +702,15 @@ new #[Layout('components.layout.app')] class extends Component
                 </div>
             </div>
 
+            @if($creditHeld > 0)
+                <div class="px-6 py-3 border-b border-line bg-green-50">
+                    <p class="text-sm text-green-700">
+                        <span class="font-medium">Credit held for the client: {{ $currencySymbol }}{{ number_format($creditHeld, 2) }}</span>
+                        — this part of the credit note was more than its invoice owed. It is applied to the client's next invoice when it is sent, or can be applied to an open invoice or refunded from an invoice's detail.
+                    </p>
+                </div>
+            @endif
+
             <div class="px-6 py-4 border-b border-line">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-sm font-semibold text-ink">Lines</h3>
@@ -816,14 +828,14 @@ new #[Layout('components.layout.app')] class extends Component
 <flux:modal name="apply-cn-modal" wire:model.self="showApplyModal" class="w-[480px]">
     <div class="p-6">
         <flux:heading size="lg" class="font-semibold mb-1">Apply to Invoice</flux:heading>
-        <p class="text-sm text-ink-soft mb-5">Select the open invoice this credit note should be applied against.</p>
+        <p class="text-sm text-ink-soft mb-5">Select the invoice this credit note should be applied against. Any part of it beyond what that invoice still owes is held as credit for the client.</p>
 
         <flux:field>
             <flux:label>Invoice <span class="text-danger">*</span></flux:label>
             <flux:select wire:model="applyToInvoiceId">
                 <option value="">— Select invoice —</option>
                 @foreach($openInvoices as $inv)
-                    <option value="{{ $inv->id }}">{{ $inv->document_number }} — {{ $inv->currency }} {{ number_format((float) $inv->balance_due, 2) }} outstanding</option>
+                    <option value="{{ $inv->id }}">{{ $inv->document_number }} — {{ (float) $inv->balance_due > 0 ? $inv->currency.' '.number_format((float) $inv->balance_due, 2).' outstanding' : 'paid in full' }}</option>
                 @endforeach
             </flux:select>
             <flux:error name="applyToInvoiceId" />

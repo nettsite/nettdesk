@@ -15,7 +15,7 @@ When a client overpays an invoice:
 6. If the credit is larger than that invoice's total, it is applied up to the invoice total and the remainder carries forward to the following invoice. If it is smaller, it is applied as a part payment and the invoice shows the balance still due.
 7. If there is no open invoice to allocate to (for example the invoice is already fully paid), the whole payment is held as client credit.
 8. A held credit can be applied by the user to a chosen existing unpaid invoice, or refunded to the client.
-9. A credit note also generates a held credit for the client, regardless of where the credited invoice's payment came from: the part of the credit note that exceeds what its invoice still owed is held, and can be applied to other invoices or refunded like an overpayment.
+9. A credit note also generates a held credit for the client, regardless of where the credited invoice's payment came from: the part of the credit note that exceeds what its invoice still owed is held, and can be applied to other invoices or refunded like an overpayment. A credit note can be applied to an invoice that is already paid, in which case all of it is held. Imported payments and bank-reconciliation entries never count as credit.
 
 The primary route is the "Record Payment" action on a sales invoice. Bank statements will no longer generate transactions, and the InvoiceNinja import is unaffected (it keeps rejecting overpayments).
 

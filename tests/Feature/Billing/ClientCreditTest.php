@@ -446,3 +446,225 @@ it('refunds credit note credit and clears the client\'s AR in the ledger', funct
         ->and($arNet())->toBe(0.0)
         ->and($creditNote->fresh()->heldCreditAmount())->toBe(0.0);
 });
+
+it('shows the credit held for a client on the client page', function (): void {
+    $client = ccClient();
+    ccOverpay($client, 500.00, 700.00); // 200.00 credit
+
+    $user = User::factory()->create();
+    $user->givePermissionTo(['parties-view-any', 'parties-view']);
+    $this->actingAs($user);
+
+    Livewire::test('pages.clients.show', ['id' => $client->id])
+        ->assertSee('Credit Held')
+        ->assertSee('200.00');
+});
+
+it('shows nil credit on the client page when none is held', function (): void {
+    $client = ccClient();
+
+    $user = User::factory()->create();
+    $user->givePermissionTo(['parties-view-any', 'parties-view']);
+    $this->actingAs($user);
+
+    Livewire::test('pages.clients.show', ['id' => $client->id])
+        ->assertSee('Credit Held')
+        ->assertSee('0.00');
+});
+
+function ccClientWithReceivableAccount(string $name = 'Credit Client'): array
+{
+    $client = ccClient($name);
+    $account = Account::factory()->create();
+    $client->relationships()->where('relationship_type', 'client')->first()
+        ->mergeMetadata(['default_receivable_account_id' => $account->id]);
+
+    return [$client, $account];
+}
+
+it('records a payment with no invoices as client credit', function (): void {
+    [$client, $account] = ccClientWithReceivableAccount();
+    $contra = Account::factory()->create();
+
+    $payment = app(BillingService::class)->recordPaymentForInvoices([], [
+        'party_id' => $client->id,
+        'received_amount' => 500.00,
+        'date' => now()->toDateString(),
+        'contra_account_id' => $contra->id,
+    ]);
+
+    expect((float) $payment->total)->toBe(500.00)
+        ->and($payment->parentDocuments()->count())->toBe(0)
+        ->and($payment->heldCreditAmount())->toBe(500.00)
+        ->and(app(BillingService::class)->clientCreditBalance($client->id, 'ZAR'))->toBe(500.00);
+
+    // Dr bank, Cr the client's AR: the credit is in the ledger from the start.
+    $postings = DB::table('postings')->where('document_id', $payment->id)->get();
+    expect((float) $postings->firstWhere('account_id', $contra->id)->debit)->toBe(500.00)
+        ->and((float) $postings->firstWhere('account_id', $account->id)->credit)->toBe(500.00);
+});
+
+it('applies a no-invoice payment to the next invoice that is sent', function (): void {
+    [$client] = ccClientWithReceivableAccount();
+
+    app(BillingService::class)->recordPaymentForInvoices([], [
+        'party_id' => $client->id,
+        'received_amount' => 400.00,
+        'date' => now()->toDateString(),
+    ]);
+
+    $next = ccDraftInvoice($client, 300.00);
+    app(BillingService::class)->sendInvoice($next, null);
+
+    expect($next->fresh()->status)->toBe('paid')
+        ->and(app(BillingService::class)->clientCreditBalance($client->id, 'ZAR'))->toBe(100.00);
+});
+
+it('needs a client and an amount to record a payment with no invoices', function (): void {
+    [$client] = ccClientWithReceivableAccount();
+
+    expect(fn () => app(BillingService::class)->recordPaymentForInvoices([], ['date' => now()->toDateString()]))
+        ->toThrow(RuntimeException::class, 'state the client and the amount received');
+
+    expect(fn () => app(BillingService::class)->recordPaymentForInvoices([], [
+        'party_id' => $client->id,
+        'date' => now()->toDateString(),
+    ]))->toThrow(RuntimeException::class, 'state the client and the amount received');
+});
+
+it('refuses a no-invoice payment for a client with no receivable account', function (): void {
+    $client = ccClient('No Account Client');
+
+    expect(fn () => app(BillingService::class)->recordPaymentForInvoices([], [
+        'party_id' => $client->id,
+        'received_amount' => 100.00,
+        'date' => now()->toDateString(),
+    ]))->toThrow(RuntimeException::class, 'no receivable account');
+
+    expect(Document::where('document_type', 'payment')->count())->toBe(0);
+});
+
+it('never treats an imported or reconciled payment with no invoice links as credit', function (): void {
+    [$client, $account] = ccClientWithReceivableAccount();
+
+    $imported = Document::create([
+        'document_type' => 'payment',
+        'direction' => 'inbound',
+        'status' => 'posted',
+        'party_id' => $client->id,
+        'issue_date' => now()->toDateString(),
+        'currency' => 'ZAR',
+        'subtotal' => 300,
+        'tax_total' => 0,
+        'total' => 300,
+        'receivable_account_id' => $account->id,
+        'source' => 'import',
+    ]);
+
+    expect($imported->heldCreditAmount())->toBe(0.0)
+        ->and(app(BillingService::class)->clientCreditBalance($client->id, 'ZAR'))->toBe(0.0);
+});
+
+it('records a payment with no invoices through the Payments page', function (): void {
+    [$client] = ccClientWithReceivableAccount();
+
+    $user = User::factory()->create();
+    $user->givePermissionTo(['documents-view-any', 'documents-view', 'can-record-payments']);
+    $this->actingAs($user);
+
+    Livewire::test('pages.payments.index')
+        ->call('openNewPaymentModal')
+        ->set('newPaymentClientId', $client->id)
+        ->set('newPaymentAmountReceived', '400.00')
+        ->call('submitNewPayment')
+        ->assertSet('newPaymentError', '')
+        ->assertSet('showNewPaymentModal', false);
+
+    expect(app(BillingService::class)->clientCreditBalance($client->id, 'ZAR'))->toBe(400.00);
+});
+
+it('holds the excess over the selected invoices as credit on the Payments page', function (): void {
+    [$client] = ccClientWithReceivableAccount();
+    $invoice = ccSentInvoice($client, 300.00);
+
+    $user = User::factory()->create();
+    $user->givePermissionTo(['documents-view-any', 'documents-view', 'can-record-payments']);
+    $this->actingAs($user);
+
+    Livewire::test('pages.payments.index')
+        ->call('openNewPaymentModal')
+        ->set('newPaymentClientId', $client->id)
+        ->set("newPaymentAllocations.{$invoice->id}.selected", true)
+        ->set('newPaymentAmountReceived', '450.00')
+        ->call('submitNewPayment')
+        ->assertSet('newPaymentError', '');
+
+    expect($invoice->fresh()->status)->toBe('paid')
+        ->and(app(BillingService::class)->clientCreditBalance($client->id, 'ZAR'))->toBe(150.00);
+});
+
+it('still asks for an invoice or an amount on the Payments page', function (): void {
+    [$client] = ccClientWithReceivableAccount();
+
+    $user = User::factory()->create();
+    $user->givePermissionTo(['documents-view-any', 'documents-view', 'can-record-payments']);
+    $this->actingAs($user);
+
+    Livewire::test('pages.payments.index')
+        ->call('openNewPaymentModal')
+        ->set('newPaymentClientId', $client->id)
+        ->call('submitNewPayment')
+        ->assertSet('newPaymentError', 'Select at least one invoice, or enter the amount received to hold it as credit.');
+});
+
+function ccUserWhoCanManageCreditNotes(): User
+{
+    $user = User::factory()->create();
+    $user->givePermissionTo(['documents-view-any', 'documents-view', 'documents-update', 'documents-create']);
+
+    return $user;
+}
+
+it('lets a credit note be applied to an invoice that is already paid and holds the whole amount', function (): void {
+    $client = ccClient();
+    $paid = ccPaidInvoice($client, 1000.00);
+
+    $actor = User::factory()->create();
+    $creditNote = app(DocumentService::class)->createCreditNoteFromInvoice($paid, $actor);
+    app(DocumentService::class)->issueCreditNote($creditNote->fresh(), $actor);
+
+    $this->actingAs(ccUserWhoCanManageCreditNotes());
+
+    Livewire::test('pages.credit-notes.index')
+        ->call('openDetail', $creditNote->id)
+        ->call('openApplyModal')
+        ->assertSee('paid in full')
+        ->set('applyToInvoiceId', $paid->id)
+        ->call('confirmApply');
+
+    expect($creditNote->fresh()->status)->toBe('applied')
+        ->and($creditNote->fresh()->heldCreditAmount())->toBe(1000.00);
+});
+
+it('shows the credit held on an applied credit note', function (): void {
+    $client = ccClient();
+    $creditNote = ccAppliedCreditNote(ccPaidInvoice($client, 1000.00));
+
+    $this->actingAs(ccUserWhoCanManageCreditNotes());
+
+    Livewire::test('pages.credit-notes.index')
+        ->call('openDetail', $creditNote->id)
+        ->assertSee('Credit held for the client')
+        ->assertSee('1,000.00');
+});
+
+it('shows no credit held on a credit note that only cancelled what was owed', function (): void {
+    $client = ccClient();
+    $creditNote = ccAppliedCreditNote(ccSentInvoice($client, 1000.00));
+
+    $this->actingAs(ccUserWhoCanManageCreditNotes());
+
+    Livewire::test('pages.credit-notes.index')
+        ->call('openDetail', $creditNote->id)
+        ->assertDontSee('Credit held for the client');
+});

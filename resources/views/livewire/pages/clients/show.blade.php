@@ -1,10 +1,12 @@
 <?php
 
 use App\Modules\Accounting\Models\Account;
+use App\Modules\Billing\Services\BillingService;
 use App\Modules\Core\Models\PaymentTerm;
 use App\Modules\Core\Models\Party;
 use App\Modules\Core\Models\Document;
 use App\Modules\Core\Services\PartyService;
+use App\Modules\Core\Settings\CurrencySettings;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -170,8 +172,12 @@ new #[Layout('components.layout.app')] class extends Component
             ->pluck('count', 'status')
             ->all();
 
+        $baseCurrency = app(CurrencySettings::class)->base_currency;
+
         return [
             'party'            => $party,
+            'baseCurrency'     => $baseCurrency,
+            'creditHeld'       => app(BillingService::class)->clientCreditBalance($party->id, $baseCurrency),
             'clientRel'        => $clientRel,
             'supplierRel'      => $supplierRel,
             'invoices'         => $invoices,
@@ -256,6 +262,12 @@ new #[Layout('components.layout.app')] class extends Component
                 @else
                     —
                 @endif
+            </p>
+        </div>
+        <div>
+            <p class="text-xs font-medium uppercase tracking-wide text-ink-muted">Credit Held</p>
+            <p @class(['mt-1 text-sm', 'font-medium text-success' => $creditHeld > 0, 'text-ink' => $creditHeld <= 0])>
+                {{ $baseCurrency }} {{ number_format($creditHeld, 2) }}
             </p>
         </div>
         @if($party->notes)

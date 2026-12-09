@@ -195,7 +195,7 @@ it('requires at least one invoice selected before recording a payment', function
         ->set('newPaymentClientId', $client->id)
         ->call('submitNewPayment')
         ->assertSet('showNewPaymentModal', true)
-        ->assertSet('newPaymentError', 'Select at least one invoice.');
+        ->assertSet('newPaymentError', 'Select at least one invoice, or enter the amount received to hold it as credit.');
 });
 
 it('refuses to open the new payment modal without the record-payments permission', function (): void {

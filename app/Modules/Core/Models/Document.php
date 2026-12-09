@@ -359,9 +359,11 @@ class Document extends Model implements HasMedia
     {
         // A payment is allocated to invoices with `payment_for` links; an applied
         // credit note with `credited_by` links, which record the part that
-        // actually reduced an invoice's balance.
+        // actually reduced an invoice's balance. Only manually recorded
+        // payments can hold credit: imported payments and bank-reconciliation
+        // entries can have no invoice links at all without being credit.
         $linkType = match (true) {
-            $this->document_type === 'payment' && $this->direction === 'inbound' => 'payment_for',
+            $this->document_type === 'payment' && $this->direction === 'inbound' && $this->source === 'manual' => 'payment_for',
             $this->document_type === 'credit_note' && $this->status === 'applied' => 'credited_by',
             default => null,
         };
@@ -371,6 +373,12 @@ class Document extends Model implements HasMedia
         }
 
         $links = $this->parentDocuments()->wherePivot('relationship_type', $linkType)->get();
+
+        // An applied credit note always has at least one link; none means it
+        // was not applied through applyCreditNote().
+        if ($linkType === 'credited_by' && $links->isEmpty()) {
+            return 0.0;
+        }
 
         if ($links->contains(fn (Document $invoice): bool => $invoice->pivot->amount === null)) {
             return 0.0;

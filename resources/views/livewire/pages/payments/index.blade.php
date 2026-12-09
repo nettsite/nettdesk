@@ -26,6 +26,10 @@ new #[Layout('components.layout.app')] class extends Component
 
     public string $newPaymentReference = '';
 
+    // Optional: more than the selected invoices total, or with none selected,
+    // and the excess is held as client credit.
+    public string $newPaymentAmountReceived = '';
+
     /** @var array<string, array{selected: bool, amount: string}> */
     public array $newPaymentAllocations = [];
 
@@ -61,7 +65,7 @@ new #[Layout('components.layout.app')] class extends Component
     {
         $this->authorize('can-record-payments');
 
-        $this->reset(['newPaymentClientId', 'newPaymentReference', 'newPaymentAllocations', 'newPaymentError']);
+        $this->reset(['newPaymentClientId', 'newPaymentReference', 'newPaymentAmountReceived', 'newPaymentAllocations', 'newPaymentError']);
         $this->newPaymentDate = now()->toDateString();
         $this->showNewPaymentModal = true;
     }
@@ -102,12 +106,14 @@ new #[Layout('components.layout.app')] class extends Component
             'newPaymentClientId' => 'required|uuid|exists:parties,id',
             'newPaymentDate' => 'required|date',
             'newPaymentReference' => 'nullable|string|max:255',
+            'newPaymentAmountReceived' => 'nullable|numeric|min:0.01',
         ]);
 
         $selected = collect($this->newPaymentAllocations)->filter(fn (array $a): bool => $a['selected']);
+        $received = $this->newPaymentAmountReceived !== '' ? (float) $this->newPaymentAmountReceived : null;
 
-        if ($selected->isEmpty()) {
-            $this->newPaymentError = 'Select at least one invoice.';
+        if ($selected->isEmpty() && $received === null) {
+            $this->newPaymentError = 'Select at least one invoice, or enter the amount received to hold it as credit.';
 
             return;
         }
@@ -129,6 +135,8 @@ new #[Layout('components.layout.app')] class extends Component
             app(BillingService::class)->recordPaymentForInvoices($allocations, [
                 'date' => $this->newPaymentDate,
                 'reference' => $this->newPaymentReference ?: null,
+                'party_id' => $this->newPaymentClientId,
+                'received_amount' => $received,
             ]);
         } catch (\InvalidArgumentException|\RuntimeException $e) {
             $this->newPaymentError = $e->getMessage();
@@ -346,6 +354,13 @@ new #[Layout('components.layout.app')] class extends Component
                     <flux:error name="newPaymentReference" />
                 </flux:field>
             </div>
+
+            <flux:field>
+                <flux:label>Amount received (optional)</flux:label>
+                <flux:input type="number" step="0.01" min="0.01" wire:model="newPaymentAmountReceived" placeholder="Leave blank to use the selected invoice amounts" />
+                <flux:description>Anything above the selected invoices is held as credit for the client. With no invoices selected, the whole amount is held as credit.</flux:description>
+                <flux:error name="newPaymentAmountReceived" />
+            </flux:field>
         @endif
 
         <div class="flex justify-end gap-3">
