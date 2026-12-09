@@ -16,6 +16,7 @@ use App\Modules\Core\Services\DocumentService;
 use App\Modules\Core\Settings\CurrencySettings;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -156,6 +157,40 @@ class BillingService
     }
 
     /**
+     * The total credit currently held for a client in one currency.
+     */
+    public function clientCreditBalance(string $partyId, string $currency): float
+    {
+        return round($this->paymentsHoldingCredit($partyId, $currency)
+            ->get()
+            ->sum(fn (Document $payment): float => $payment->heldCreditAmount()), 2);
+    }
+
+    /**
+     * Inbound payments of a client that may hold unallocated credit, oldest
+     * first. Only payments written with allocation amounts can hold credit
+     * (see Document::heldCreditAmount()).
+     *
+     * @return Builder<Document>
+     */
+    private function paymentsHoldingCredit(string $partyId, string $currency): Builder
+    {
+        return Document::query()
+            ->where('document_type', 'payment')
+            ->where('direction', 'inbound')
+            ->where('party_id', $partyId)
+            ->where('currency', $currency)
+            ->whereNotExists(fn ($query) => $query->select(DB::raw(1))
+                ->from('document_relationships')
+                ->whereColumn('document_relationships.child_document_id', 'documents.id')
+                ->where('document_relationships.relationship_type', 'payment_for')
+                ->whereNull('document_relationships.amount'))
+            ->whereRaw('documents.total > COALESCE((SELECT SUM(amount) FROM document_relationships WHERE child_document_id = documents.id AND relationship_type = ?), 0)', ['payment_for'])
+            ->orderBy('issue_date')
+            ->orderBy('created_at');
+    }
+
+    /**
      * Apply the client's held credit (the unallocated part of earlier
      * overpayments, oldest first) to an invoice that is not yet settled.
      * Credit larger than the invoice carries to the next one; credit smaller
@@ -180,21 +215,7 @@ class BillingService
                 return 0.0;
             }
 
-            $payments = Document::query()
-                ->where('document_type', 'payment')
-                ->where('direction', 'inbound')
-                ->where('party_id', $invoice->party_id)
-                ->where('currency', $invoice->currency)
-                // Only payments written with allocation amounts can hold credit
-                // (see Document::heldCreditAmount()).
-                ->whereNotExists(fn ($query) => $query->select(DB::raw(1))
-                    ->from('document_relationships')
-                    ->whereColumn('document_relationships.child_document_id', 'documents.id')
-                    ->where('document_relationships.relationship_type', 'payment_for')
-                    ->whereNull('document_relationships.amount'))
-                ->whereRaw('documents.total > COALESCE((SELECT SUM(amount) FROM document_relationships WHERE child_document_id = documents.id AND relationship_type = ?), 0)', ['payment_for'])
-                ->orderBy('issue_date')
-                ->orderBy('created_at')
+            $payments = $this->paymentsHoldingCredit($invoice->party_id, $invoice->currency)
                 ->lockForUpdate()
                 ->get();
 

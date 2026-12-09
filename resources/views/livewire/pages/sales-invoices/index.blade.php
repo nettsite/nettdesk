@@ -812,6 +812,23 @@ new #[Layout('components.layout.app')] class extends Component
         $this->openDetail($doc->id);
     }
 
+    public function applyClientCredit(): void
+    {
+        $this->authorize('can-record-payments');
+
+        $doc = Document::findOrFail($this->detailId);
+
+        try {
+            app(BillingService::class)->applyClientCredit($doc, Auth::user());
+        } catch (\InvalidArgumentException|\RuntimeException $e) {
+            $this->addError('applyCredit', $e->getMessage());
+
+            return;
+        }
+
+        $this->openDetail($doc->id);
+    }
+
     // -------------------------------------------------------------------------
     // Delete
     // -------------------------------------------------------------------------
@@ -870,9 +887,15 @@ new #[Layout('components.layout.app')] class extends Component
         $lines = collect();
         $accounts = collect();
         $paymentTerms = collect();
+        $clientCredit = 0.0;
 
         if ($this->showDetail && $this->detailId) {
             $detail = Document::with(['party.business', 'paymentTerm'])->findOrFail($this->detailId);
+
+            if (in_array($detail->status, ['sent', 'partially_paid'], true) && $detail->party_id !== null) {
+                $clientCredit = app(BillingService::class)->clientCreditBalance($detail->party_id, $detail->currency);
+            }
+
             $lines = $detail->lines()->with('account')->get();
             $accounts = Account::postable()->income()->active()->orderBy('code')->get(['id', 'code', 'name']);
             $paymentTerms = PaymentTerm::orderBy('name')->get(['id', 'name']);
@@ -905,6 +928,7 @@ new #[Layout('components.layout.app')] class extends Component
                 : collect(),
             'paymentTerms' => PaymentTerm::orderBy('name')->get(['id', 'name']),
             'detail' => $detail,
+            'clientCredit' => $clientCredit,
             'lines' => $lines,
             'accounts' => $accounts,
             'flyoutPaymentTerms' => $paymentTerms,
@@ -1387,6 +1411,15 @@ new #[Layout('components.layout.app')] class extends Component
                     @if(in_array($detail->status, ['sent', 'partially_paid']))
                         @can('can-record-payments')
                             <flux:button wire:click="openPaymentModal" size="xs" variant="ghost" icon="banknotes">Record Payment</flux:button>
+                        @endcan
+                    @endif
+
+                    {{-- Apply the client's held credit to this invoice --}}
+                    @if($clientCredit > 0 && (float) $detail->balance_due > 0)
+                        @can('can-record-payments')
+                            <flux:button wire:click="applyClientCredit" wire:confirm="Apply the client's held credit to this invoice?" size="xs" variant="ghost" icon="receipt-percent">
+                                Apply Credit ({{ $detail->currency }} {{ number_format($clientCredit, 2) }})
+                            </flux:button>
                         @endcan
                     @endif
 

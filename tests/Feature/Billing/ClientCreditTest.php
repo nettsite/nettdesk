@@ -9,6 +9,7 @@ use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\DocumentService;
 use App\Modules\Core\Services\PartyService;
 use Illuminate\Support\Facades\Mail;
+use Livewire\Livewire;
 
 beforeEach(function (): void {
     Mail::fake();
@@ -153,4 +154,86 @@ it('shows the applied credit as paid to date on the invoice', function (): void 
 
     expect($invoice->getFirstMedia('invoice_pdf'))->not->toBeNull()
         ->and($html)->toContain('Paid to Date')->toContain('200.00')->toContain('100.00');
+});
+
+function ccSentInvoice(Party $client, float $amount): Document
+{
+    $invoice = ccDraftInvoice($client, $amount);
+    app(DocumentService::class)->markAsSent($invoice, User::factory()->create());
+
+    return $invoice->fresh();
+}
+
+function ccUserWhoCanRecordPayments(): User
+{
+    $user = User::factory()->create();
+    $user->givePermissionTo(['documents-view-any', 'documents-view', 'can-record-payments']);
+
+    return $user;
+}
+
+it('reports the credit held for a client', function (): void {
+    $client = ccClient();
+    ccOverpay($client, 500.00, 700.00);
+
+    expect(app(BillingService::class)->clientCreditBalance($client->id, 'ZAR'))->toBe(200.00)
+        ->and(app(BillingService::class)->clientCreditBalance(ccClient('Other Client')->id, 'ZAR'))->toBe(0.0);
+});
+
+it('applies held credit to a chosen sent invoice', function (): void {
+    $client = ccClient();
+    $payment = ccOverpay($client, 500.00, 700.00); // 200.00 credit
+    $chosen = ccSentInvoice($client, 300.00);
+
+    $this->actingAs(ccUserWhoCanRecordPayments());
+
+    Livewire::test('pages.sales-invoices.index')
+        ->call('openDetail', $chosen->id)
+        ->assertSee('Apply Credit')
+        ->call('applyClientCredit')
+        ->assertHasNoErrors();
+
+    expect($chosen->fresh()->status)->toBe('partially_paid')
+        ->and((float) $chosen->fresh()->balance_due)->toBe(100.00)
+        ->and($payment->fresh()->heldCreditAmount())->toBe(0.0);
+});
+
+it('does not offer to apply credit when the client has none', function (): void {
+    $chosen = ccSentInvoice(ccClient(), 300.00);
+
+    $this->actingAs(ccUserWhoCanRecordPayments());
+
+    Livewire::test('pages.sales-invoices.index')
+        ->call('openDetail', $chosen->id)
+        ->assertDontSee('Apply Credit');
+});
+
+it('forbids applying credit without permission', function (): void {
+    $client = ccClient();
+    ccOverpay($client, 500.00, 700.00);
+    $chosen = ccSentInvoice($client, 300.00);
+
+    $user = User::factory()->create();
+    $user->givePermissionTo(['documents-view-any', 'documents-view']);
+    $this->actingAs($user);
+
+    Livewire::test('pages.sales-invoices.index')
+        ->call('openDetail', $chosen->id)
+        ->call('applyClientCredit')
+        ->assertForbidden();
+
+    expect($chosen->fresh()->status)->toBe('sent');
+});
+
+it('applies credit to a part-paid invoice up to its remaining balance', function (): void {
+    $client = ccClient();
+    ccOverpay($client, 500.00, 1000.00); // 500.00 credit
+    $chosen = ccSentInvoice($client, 300.00);
+    app(BillingService::class)->recordPayment($chosen, ['amount' => 100.00, 'date' => now()->toDateString()], null);
+
+    $applied = app(BillingService::class)->applyClientCredit($chosen->fresh());
+
+    expect($applied)->toBe(200.00)
+        ->and($chosen->fresh()->status)->toBe('paid')
+        ->and(app(BillingService::class)->clientCreditBalance($client->id, 'ZAR'))->toBe(300.00);
 });
