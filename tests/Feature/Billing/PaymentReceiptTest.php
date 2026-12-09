@@ -419,3 +419,16 @@ it('fills the credit merge tags in the receipt email', function (): void {
         ->toContain('200.00')
         ->toContain('applied to your next invoice');
 });
+
+it('lists every invoice and receipt email tag in the NettMail template editor', function (): void {
+    $tags = collect(InvoiceEmailTemplateService::availableShortcodes())
+        ->merge(InvoiceEmailTemplateService::availableReceiptShortcodes())
+        ->keys()
+        ->map(fn (string $tag): string => trim($tag, '{}'))
+        ->reject(fn (string $tag): bool => $tag === 'first_name') // built into NettMail
+        ->unique()
+        ->values()
+        ->all();
+
+    expect(config('nettmail.extra_merge_tags'))->toHaveKeys($tags);
+});

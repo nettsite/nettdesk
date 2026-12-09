@@ -127,8 +127,32 @@ return [
     /*
      * Extra merge tags shown in the template editor UI (key => label).
      * These are in addition to the built-in defaults (first_name, last_name, etc.).
+     *
+     * The invoice, reminder and payment receipt emails' tags, filled in by
+     * InvoiceEmailTemplateService (first_name is a built-in default).
      */
-    'extra_merge_tags' => [],
+    'extra_merge_tags' => [
+        // Invoice and reminder emails
+        'invoice_number' => 'Invoice number',
+        'invoice_date' => 'Invoice date',
+        'invoice_url' => 'Link to the invoice in the client portal',
+        'amount_due' => 'Balance still owed',
+        'amount_outstanding' => 'Balance still owed (partial-payment aware)',
+        'due_date' => 'Payment due date',
+        // Payment receipt email
+        'allocated' => 'Part of the payment applied to invoices',
+        'credit' => 'Part of the payment held as credit',
+        'credit_message' => 'Sentence about the credit held (blank when none)',
+        'date' => 'Payment date',
+        'invoices' => 'Invoice numbers the payment was applied to',
+        // Both
+        'client_name' => 'Client name',
+        'amount' => 'Invoice total, or amount received on a receipt',
+        'reference' => 'Invoice or payment reference',
+        'company_name' => 'Your company name',
+        'company_logo' => 'Your logo as an image',
+        'company_logo_url' => 'Web address of your logo',
+    ],
 
     /*
      * Inline CSS applied to the email_body wrapper div injected into the base template.

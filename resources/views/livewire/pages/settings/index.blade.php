@@ -784,7 +784,7 @@ new #[Layout('components.layout.app')] class extends Component
                                     <flux:select.option value="{{ $template->id }}">{{ $template->name }}</flux:select.option>
                                 @endforeach
                             </flux:select>
-                            <flux:description>The complete payment receipt email: subject and body, with merge tags such as <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{first_name}}</code>, <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{amount}}</code> and <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{invoices}}</code>.</flux:description>
+                            <flux:description>The complete payment receipt email: subject and body, with merge tags such as <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{first_name}}</code>, <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{amount}}</code>, <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{invoices}}</code> and <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{credit_message}}</code> (a sentence about any credit held, blank when there is none).</flux:description>
                             <flux:error name="paymentEmailTemplateId" />
                         </flux:field>
 
