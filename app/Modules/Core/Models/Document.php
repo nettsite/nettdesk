@@ -353,7 +353,7 @@ class Document extends Model implements HasMedia
      * The part of an inbound payment not allocated to any invoice, which is
      * held as credit for the client. Zero for a payment recorded before
      * allocation amounts were stored (null amounts): those were always fully
-     * allocated.
+     * allocated. Credit already refunded to the client is no longer held.
      */
     public function heldCreditAmount(): float
     {
@@ -369,7 +369,13 @@ class Document extends Model implements HasMedia
 
         $allocated = $links->sum(fn (Document $invoice): float => (float) $invoice->pivot->amount);
 
-        return max(0.0, round((float) $this->total - $allocated, 2));
+        // Refunds hang off this payment as children, one `refund_for` link each.
+        $refunded = (float) DocumentRelationship::query()
+            ->where('parent_document_id', $this->id)
+            ->where('relationship_type', 'refund_for')
+            ->sum('amount');
+
+        return max(0.0, round((float) $this->total - $allocated - $refunded, 2));
     }
 
     /** @return BelongsToMany<Document, $this> */

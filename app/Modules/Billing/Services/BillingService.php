@@ -167,6 +167,105 @@ class BillingService
     }
 
     /**
+     * Refund part or all of a client's held credit. The money goes back out
+     * of the bank account: one outbound payment document per source payment
+     * drawn on (oldest first), each debiting the AR account that payment
+     * credited, so the client's AR returns to nil for the refunded amount.
+     * The postings view already posts an outbound payment as payable-account
+     * debit / contra credit, and does not care that the "payable" account is
+     * a client's receivable account.
+     *
+     * @param  array{date: string, reference?: string|null, contra_account_id?: string|null, currency?: string}  $data
+     * @return array<int, Document> The refund payment documents created.
+     */
+    public function refundClientCredit(string $partyId, float $amount, array $data, ?User $by = null): array
+    {
+        $amount = round($amount, 2);
+
+        if ($amount <= 0) {
+            throw new InvalidArgumentException('Refund amount must be greater than zero.');
+        }
+
+        $currency = $data['currency'] ?? $this->currencySettings->base_currency;
+        $date = Carbon::parse($data['date']);
+        $reference = $data['reference'] ?? null;
+        $bankAccountId = $data['contra_account_id'] ?? $this->billingSettings->default_contra_account_id;
+
+        if ($bankAccountId === null) {
+            throw new InvalidArgumentException('Choose the bank account the refund is paid from.');
+        }
+
+        app(DocumentService::class)->assertValidContraAccount($bankAccountId);
+
+        return DB::transaction(function () use ($partyId, $amount, $currency, $date, $reference, $bankAccountId, $by): array {
+            $payments = $this->paymentsHoldingCredit($partyId, $currency)->lockForUpdate()->get();
+            $available = round($payments->sum(fn (Document $payment): float => $payment->heldCreditAmount()), 2);
+
+            if ($amount - $available > 0.01) {
+                throw new InvalidArgumentException(sprintf('Refund of %.2f exceeds the credit held of %.2f.', $amount, $available));
+            }
+
+            $remaining = $amount;
+            $refunds = [];
+
+            foreach ($payments as $payment) {
+                $take = min($payment->heldCreditAmount(), $remaining);
+
+                if ($take <= 0) {
+                    continue;
+                }
+
+                // Without the AR account the postings view would skip the debit
+                // leg and leave the ledger one-sided.
+                if ($payment->receivable_account_id === null) {
+                    throw new RuntimeException("Payment {$payment->document_number} has no receivable account, so it cannot be refunded.");
+                }
+
+                $refund = Document::create([
+                    'document_type' => 'payment',
+                    'direction' => 'outbound',
+                    'status' => 'draft',
+                    'party_id' => $partyId,
+                    'issue_date' => $date->toDateString(),
+                    'currency' => $currency,
+                    'exchange_rate' => $payment->exchange_rate ?? 1.0,
+                    'subtotal' => $take,
+                    'tax_total' => 0,
+                    'total' => $take,
+                    'payable_account_id' => $payment->receivable_account_id,
+                    'contra_account_id' => $bankAccountId,
+                    'source' => 'manual',
+                    'reference' => $reference,
+                ]);
+
+                DocumentRelationship::create([
+                    'parent_document_id' => $payment->id,
+                    'child_document_id' => $refund->id,
+                    'relationship_type' => 'refund_for',
+                    'amount' => $take,
+                ]);
+
+                app(DocumentService::class)->recordActivity(
+                    $payment,
+                    $by,
+                    'credit_refunded',
+                    "{$currency} {$take} of held credit refunded to the client (refund {$refund->document_number}).",
+                    ['amount' => $take, 'refund_id' => $refund->id],
+                );
+
+                $refunds[] = $refund;
+                $remaining = round($remaining - $take, 2);
+
+                if ($remaining <= 0) {
+                    break;
+                }
+            }
+
+            return $refunds;
+        });
+    }
+
+    /**
      * Inbound payments of a client that may hold unallocated credit, oldest
      * first. Only payments written with allocation amounts can hold credit
      * (see Document::heldCreditAmount()).
@@ -185,7 +284,7 @@ class BillingService
                 ->whereColumn('document_relationships.child_document_id', 'documents.id')
                 ->where('document_relationships.relationship_type', 'payment_for')
                 ->whereNull('document_relationships.amount'))
-            ->whereRaw('documents.total > COALESCE((SELECT SUM(amount) FROM document_relationships WHERE child_document_id = documents.id AND relationship_type = ?), 0)', ['payment_for'])
+            ->whereRaw('documents.total > COALESCE((SELECT SUM(amount) FROM document_relationships WHERE child_document_id = documents.id AND relationship_type = ?), 0) + COALESCE((SELECT SUM(amount) FROM document_relationships WHERE parent_document_id = documents.id AND relationship_type = ?), 0)', ['payment_for', 'refund_for'])
             ->orderBy('issue_date')
             ->orderBy('created_at');
     }

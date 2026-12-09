@@ -115,6 +115,15 @@ new #[Layout('components.layout.app')] class extends Component
 
     public bool $showDeleteConfirm = false;
 
+    public bool $showRefundModal = false;
+
+    /** @var array<string, mixed> */
+    public array $refundForm = [
+        'amount' => '',
+        'date' => '',
+        'reference' => '',
+    ];
+
     public bool $showPaymentModal = false;
 
     /** @var array<string, mixed> */
@@ -812,6 +821,49 @@ new #[Layout('components.layout.app')] class extends Component
         $this->openDetail($doc->id);
     }
 
+    public function openRefundModal(): void
+    {
+        $this->authorize('can-record-payments');
+
+        $doc = Document::findOrFail($this->detailId);
+
+        $this->refundForm = [
+            'amount' => number_format(app(BillingService::class)->clientCreditBalance($doc->party_id, $doc->currency), 2, '.', ''),
+            'date' => now()->toDateString(),
+            'reference' => '',
+        ];
+        $this->resetErrorBag();
+        $this->showRefundModal = true;
+    }
+
+    public function submitRefund(): void
+    {
+        $this->authorize('can-record-payments');
+
+        $this->validate([
+            'refundForm.amount' => 'required|numeric|min:0.01',
+            'refundForm.date' => 'required|date',
+            'refundForm.reference' => 'nullable|string|max:255',
+        ]);
+
+        $doc = Document::findOrFail($this->detailId);
+
+        try {
+            app(BillingService::class)->refundClientCredit($doc->party_id, (float) $this->refundForm['amount'], [
+                'date' => $this->refundForm['date'],
+                'reference' => $this->refundForm['reference'] ?: null,
+                'currency' => $doc->currency,
+            ], Auth::user());
+        } catch (\InvalidArgumentException|\RuntimeException $e) {
+            $this->addError('refundForm.amount', $e->getMessage());
+
+            return;
+        }
+
+        $this->showRefundModal = false;
+        $this->openDetail($doc->id);
+    }
+
     public function applyClientCredit(): void
     {
         $this->authorize('can-record-payments');
@@ -892,7 +944,7 @@ new #[Layout('components.layout.app')] class extends Component
         if ($this->showDetail && $this->detailId) {
             $detail = Document::with(['party.business', 'paymentTerm'])->findOrFail($this->detailId);
 
-            if (in_array($detail->status, ['sent', 'partially_paid'], true) && $detail->party_id !== null) {
+            if (in_array($detail->status, ['sent', 'partially_paid', 'paid'], true) && $detail->party_id !== null) {
                 $clientCredit = app(BillingService::class)->clientCreditBalance($detail->party_id, $detail->currency);
             }
 
@@ -1423,6 +1475,13 @@ new #[Layout('components.layout.app')] class extends Component
                         @endcan
                     @endif
 
+                    {{-- Refund the client's held credit --}}
+                    @if($clientCredit > 0)
+                        @can('can-record-payments')
+                            <flux:button wire:click="openRefundModal" size="xs" variant="ghost" icon="arrow-uturn-left">Refund Credit</flux:button>
+                        @endcan
+                    @endif
+
                     {{-- Issue Credit Note --}}
                     @if(in_array($detail->status, ['sent', 'partially_paid', 'paid']))
                         @can('create', \App\Modules\Core\Models\Document::class)
@@ -1770,6 +1829,39 @@ new #[Layout('components.layout.app')] class extends Component
             >
                 {{ $detail?->status === 'draft' ? 'Send Invoice' : 'Resend Invoice' }}
             </flux:button>
+        </div>
+    </div>
+</flux:modal>
+
+{{-- ===== Refund Credit Modal ===== --}}
+<flux:modal name="refund-credit" wire:model.self="showRefundModal" class="w-[440px]">
+    <div class="p-6">
+        <flux:heading size="lg" class="font-semibold mb-1">Refund Credit</flux:heading>
+        <p class="text-sm text-ink-soft mb-5">Pay back some or all of the credit held for this client. The refund goes out of the default bank account.</p>
+
+        <div class="space-y-4">
+            <flux:field>
+                <flux:label>Amount <span class="text-danger">*</span></flux:label>
+                <flux:input type="number" wire:model="refundForm.amount" step="0.01" min="0.01" placeholder="0.00" />
+                @error('refundForm.amount') <flux:error>{{ $message }}</flux:error> @enderror
+            </flux:field>
+
+            <flux:field>
+                <flux:label>Date <span class="text-danger">*</span></flux:label>
+                <flux:input type="date" wire:model="refundForm.date" />
+                @error('refundForm.date') <flux:error>{{ $message }}</flux:error> @enderror
+            </flux:field>
+
+            <flux:field>
+                <flux:label>Reference</flux:label>
+                <flux:input wire:model="refundForm.reference" placeholder="Bank reference, etc." />
+                @error('refundForm.reference') <flux:error>{{ $message }}</flux:error> @enderror
+            </flux:field>
+        </div>
+
+        <div class="flex gap-3 justify-end mt-6">
+            <flux:button variant="ghost" wire:click="$set('showRefundModal', false)">Cancel</flux:button>
+            <flux:button variant="primary" wire:click="submitRefund">Refund</flux:button>
         </div>
     </div>
 </flux:modal>

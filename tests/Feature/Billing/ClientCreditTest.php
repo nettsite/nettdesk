@@ -3,11 +3,13 @@
 use App\Modules\Accounting\Models\Account;
 use App\Modules\Billing\Models\BillingEmailTemplate;
 use App\Modules\Billing\Services\BillingService;
+use App\Modules\Billing\Settings\BillingSettings;
 use App\Modules\Core\Models\Document;
 use App\Modules\Core\Models\Party;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\DocumentService;
 use App\Modules\Core\Services\PartyService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 
@@ -50,6 +52,7 @@ function ccClient(string $name = 'Credit Client'): Party
 function ccDraftInvoice(Party $client, float $amount): Document
 {
     $invoice = app(BillingService::class)->createDraft($client, ['issue_date' => now()->toDateString()]);
+    $invoice->update(['receivable_account_id' => $invoice->receivable_account_id ?? Account::factory()->create()->id]);
     $invoice->lines()->create([
         'line_number' => 1,
         'type' => 'service',
@@ -236,4 +239,119 @@ it('applies credit to a part-paid invoice up to its remaining balance', function
     expect($applied)->toBe(200.00)
         ->and($chosen->fresh()->status)->toBe('paid')
         ->and(app(BillingService::class)->clientCreditBalance($client->id, 'ZAR'))->toBe(300.00);
+});
+
+function ccRefundData(array $extra = []): array
+{
+    return $extra + [
+        'date' => now()->toDateString(),
+        'reference' => 'REFUND-1',
+        'contra_account_id' => Account::factory()->create()->id,
+    ];
+}
+
+it('refunds part of the held credit as an outbound payment that debits the client\'s AR', function (): void {
+    $client = ccClient();
+    $payment = ccOverpay($client, 500.00, 700.00); // 200.00 credit
+    $data = ccRefundData();
+
+    $refunds = app(BillingService::class)->refundClientCredit($client->id, 150.00, $data);
+
+    expect($refunds)->toHaveCount(1);
+
+    $refund = $refunds[0];
+    expect($refund->direction)->toBe('outbound')
+        ->and((float) $refund->total)->toBe(150.00)
+        ->and($refund->payable_account_id)->toBe($payment->receivable_account_id)
+        ->and($refund->contra_account_id)->toBe($data['contra_account_id'])
+        ->and($payment->fresh()->heldCreditAmount())->toBe(50.00)
+        ->and(app(BillingService::class)->clientCreditBalance($client->id, 'ZAR'))->toBe(50.00);
+
+    // Dr client AR, Cr bank, so the books balance and the AR credit is cleared.
+    $postings = DB::table('postings')->where('document_id', $refund->id)->get();
+    expect($postings)->toHaveCount(2)
+        ->and((float) $postings->firstWhere('account_id', $payment->receivable_account_id)->debit)->toBe(150.00)
+        ->and((float) $postings->firstWhere('account_id', $data['contra_account_id'])->credit)->toBe(150.00);
+});
+
+it('refunds the whole credit and leaves nothing to apply to the next invoice', function (): void {
+    $client = ccClient();
+    ccOverpay($client, 500.00, 700.00);
+
+    app(BillingService::class)->refundClientCredit($client->id, 200.00, ccRefundData());
+
+    $next = ccDraftInvoice($client, 300.00);
+    app(BillingService::class)->sendInvoice($next, null);
+
+    expect(app(BillingService::class)->clientCreditBalance($client->id, 'ZAR'))->toBe(0.0)
+        ->and($next->fresh()->status)->toBe('sent');
+});
+
+it('refuses to refund more than the credit held', function (): void {
+    $client = ccClient();
+    ccOverpay($client, 500.00, 700.00);
+
+    expect(fn () => app(BillingService::class)->refundClientCredit($client->id, 250.00, ccRefundData()))
+        ->toThrow(InvalidArgumentException::class, 'exceeds the credit held');
+
+    expect(Document::where('document_type', 'payment')->where('direction', 'outbound')->count())->toBe(0);
+});
+
+it('refuses a refund with no bank account', function (): void {
+    $client = ccClient();
+    ccOverpay($client, 500.00, 700.00);
+
+    expect(fn () => app(BillingService::class)->refundClientCredit($client->id, 50.00, ['date' => now()->toDateString()]))
+        ->toThrow(InvalidArgumentException::class, 'bank account');
+});
+
+it('draws a refund from the oldest payments first', function (): void {
+    $client = ccClient();
+    $first = ccOverpay($client, 500.00, 600.00); // 100.00 credit
+    $second = ccOverpay($client, 500.00, 800.00); // 300.00 credit
+
+    $refunds = app(BillingService::class)->refundClientCredit($client->id, 150.00, ccRefundData());
+
+    expect($refunds)->toHaveCount(2)
+        ->and($first->fresh()->heldCreditAmount())->toBe(0.0)
+        ->and($second->fresh()->heldCreditAmount())->toBe(250.00);
+});
+
+it('refunds held credit through the invoice view', function (): void {
+    $client = ccClient();
+    $payment = ccOverpay($client, 500.00, 700.00);
+    $invoice = ccSentInvoice($client, 300.00);
+
+    $settings = app(BillingSettings::class);
+    $settings->default_contra_account_id = Account::factory()->create()->id;
+    $settings->save();
+
+    $this->actingAs(ccUserWhoCanRecordPayments());
+
+    Livewire::test('pages.sales-invoices.index')
+        ->call('openDetail', $invoice->id)
+        ->assertSee('Refund Credit')
+        ->call('openRefundModal')
+        ->assertSet('refundForm.amount', '200.00')
+        ->set('refundForm.amount', '100.00')
+        ->call('submitRefund')
+        ->assertHasNoErrors()
+        ->assertSet('showRefundModal', false);
+
+    expect($payment->fresh()->heldCreditAmount())->toBe(100.00);
+});
+
+it('forbids refunding credit without permission', function (): void {
+    $client = ccClient();
+    ccOverpay($client, 500.00, 700.00);
+    $invoice = ccSentInvoice($client, 300.00);
+
+    $user = User::factory()->create();
+    $user->givePermissionTo(['documents-view-any', 'documents-view']);
+    $this->actingAs($user);
+
+    Livewire::test('pages.sales-invoices.index')
+        ->call('openDetail', $invoice->id)
+        ->call('openRefundModal')
+        ->assertForbidden();
 });
