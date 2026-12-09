@@ -232,6 +232,13 @@ class DocumentService
             // behaviour without needing to cap the stored credit itself.
             $amount = (float) $creditNote->total;
 
+            // Only what the invoice still owed is really credited to it. Any
+            // excess (the invoice was already paid, say) stays with the client
+            // as held credit; the credit note's own AR credit already covers
+            // it in the ledger. See BillingService::applyClientCredit().
+            $owed = max(0.0, round((float) $invoice->total - (float) $invoice->amount_paid - (float) $invoice->credits_applied, 2));
+            $allocated = min($amount, $owed);
+
             $invoice->credits_applied = (float) $invoice->credits_applied + $amount;
             $invoice->recalculateBalance();
 
@@ -241,9 +248,15 @@ class DocumentService
 
             $invoice->saveQuietly();
 
-            $this->linkDocuments($invoice, $creditNote, 'credited_by');
+            $this->linkDocuments($invoice, $creditNote, 'credited_by', $allocated);
             $this->transition($creditNote, 'applied', $by, "Applied to invoice {$invoice->document_number}.");
-            $this->recordActivity($invoice, $by, 'credit_applied', "Credit note {$creditNote->document_number} applied; balance reduced by {$creditNote->currency} {$amount}.");
+            $this->recordActivity($invoice, $by, 'credit_applied', "Credit note {$creditNote->document_number} applied; balance reduced by {$creditNote->currency} {$allocated}.");
+
+            if ($amount - $allocated > 0.005) {
+                $excess = round($amount - $allocated, 2);
+
+                $this->recordActivity($creditNote, $by, 'credit_held', "{$creditNote->currency} {$excess} of this credit note exceeded what the invoice owed and is held as client credit.");
+            }
 
             // The postings view's credit-note branch reads receivable_account_id
             // straight off the credit note row (same as every other document
@@ -712,13 +725,13 @@ class DocumentService
     // Linking
     // -------------------------------------------------------------------------
 
-    public function linkDocuments(Document $parent, Document $child, string $type): void
+    public function linkDocuments(Document $parent, Document $child, string $type, ?float $amount = null): void
     {
         DocumentRelationship::firstOrCreate([
             'parent_document_id' => $parent->id,
             'child_document_id' => $child->id,
             'relationship_type' => $type,
-        ]);
+        ], ['amount' => $amount]);
     }
 
     // -------------------------------------------------------------------------

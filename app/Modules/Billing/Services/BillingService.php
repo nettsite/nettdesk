@@ -161,7 +161,7 @@ class BillingService
      */
     public function clientCreditBalance(string $partyId, string $currency): float
     {
-        return round($this->paymentsHoldingCredit($partyId, $currency)
+        return round($this->creditSources($partyId, $currency)
             ->get()
             ->sum(fn (Document $payment): float => $payment->heldCreditAmount()), 2);
     }
@@ -198,7 +198,7 @@ class BillingService
         app(DocumentService::class)->assertValidContraAccount($bankAccountId);
 
         return DB::transaction(function () use ($partyId, $amount, $currency, $date, $reference, $bankAccountId, $by): array {
-            $payments = $this->paymentsHoldingCredit($partyId, $currency)->lockForUpdate()->get();
+            $payments = $this->creditSources($partyId, $currency)->lockForUpdate()->get();
             $available = round($payments->sum(fn (Document $payment): float => $payment->heldCreditAmount()), 2);
 
             if ($amount - $available > 0.01) {
@@ -218,7 +218,7 @@ class BillingService
                 // Without the AR account the postings view would skip the debit
                 // leg and leave the ledger one-sided.
                 if ($payment->receivable_account_id === null) {
-                    throw new RuntimeException("Payment {$payment->document_number} has no receivable account, so it cannot be refunded.");
+                    throw new RuntimeException("{$payment->document_number} has no receivable account, so its credit cannot be refunded.");
                 }
 
                 $refund = Document::create([
@@ -266,25 +266,31 @@ class BillingService
     }
 
     /**
-     * Inbound payments of a client that may hold unallocated credit, oldest
-     * first. Only payments written with allocation amounts can hold credit
-     * (see Document::heldCreditAmount()).
+     * Documents that may hold unallocated credit for a client, oldest first:
+     * inbound payments, and credit notes that have been applied. Only
+     * documents written with allocation amounts can hold credit (see
+     * Document::heldCreditAmount()).
      *
      * @return Builder<Document>
      */
-    private function paymentsHoldingCredit(string $partyId, string $currency): Builder
+    private function creditSources(string $partyId, string $currency): Builder
     {
+        // Constants only: a payment's allocations are `payment_for` links, a
+        // credit note's are `credited_by` links.
+        $linkType = "CASE documents.document_type WHEN 'credit_note' THEN 'credited_by' ELSE 'payment_for' END";
+
         return Document::query()
-            ->where('document_type', 'payment')
-            ->where('direction', 'inbound')
             ->where('party_id', $partyId)
             ->where('currency', $currency)
-            ->whereNotExists(fn ($query) => $query->select(DB::raw(1))
-                ->from('document_relationships')
-                ->whereColumn('document_relationships.child_document_id', 'documents.id')
-                ->where('document_relationships.relationship_type', 'payment_for')
-                ->whereNull('document_relationships.amount'))
-            ->whereRaw('documents.total > COALESCE((SELECT SUM(amount) FROM document_relationships WHERE child_document_id = documents.id AND relationship_type = ?), 0) + COALESCE((SELECT SUM(amount) FROM document_relationships WHERE parent_document_id = documents.id AND relationship_type = ?), 0)', ['payment_for', 'refund_for'])
+            ->where(fn (Builder $query) => $query
+                ->where(fn (Builder $payment) => $payment->where('document_type', 'payment')->where('direction', 'inbound'))
+                ->orWhere(fn (Builder $creditNote) => $creditNote->where('document_type', 'credit_note')
+                    ->whereExists(fn ($balance) => $balance->select(DB::raw(1))
+                        ->from('document_balances')
+                        ->whereColumn('document_balances.document_id', 'documents.id')
+                        ->where('document_balances.status', 'applied'))))
+            ->whereRaw("NOT EXISTS (SELECT 1 FROM document_relationships r WHERE r.child_document_id = documents.id AND r.relationship_type = {$linkType} AND r.amount IS NULL)")
+            ->whereRaw("documents.total > COALESCE((SELECT SUM(r.amount) FROM document_relationships r WHERE r.child_document_id = documents.id AND r.relationship_type = {$linkType}), 0) + COALESCE((SELECT SUM(r.amount) FROM document_relationships r WHERE r.parent_document_id = documents.id AND r.relationship_type = 'refund_for'), 0)")
             ->orderBy('issue_date')
             ->orderBy('created_at');
     }
@@ -314,7 +320,7 @@ class BillingService
                 return 0.0;
             }
 
-            $payments = $this->paymentsHoldingCredit($invoice->party_id, $invoice->currency)
+            $payments = $this->creditSources($invoice->party_id, $invoice->currency)
                 ->lockForUpdate()
                 ->get();
 
@@ -327,10 +333,12 @@ class BillingService
                     continue;
                 }
 
+                $isCreditNote = $payment->document_type === 'credit_note';
+
                 $link = DocumentRelationship::firstOrNew([
                     'parent_document_id' => $invoice->id,
                     'child_document_id' => $payment->id,
-                    'relationship_type' => 'payment_for',
+                    'relationship_type' => $isCreditNote ? 'credited_by' : 'payment_for',
                 ]);
                 $link->amount = round((float) $link->amount + $take, 2);
                 $link->save();
@@ -348,8 +356,8 @@ class BillingService
                     $invoice,
                     $by,
                     'credit_applied',
-                    "Client credit of {$invoice->currency} {$take} from payment {$payment->document_number} applied.",
-                    ['amount' => $take, 'payment_id' => $payment->id],
+                    'Client credit of '.$invoice->currency." {$take} from ".($isCreditNote ? 'credit note' : 'payment')." {$payment->document_number} applied.",
+                    ['amount' => $take, 'source_document_id' => $payment->id],
                 );
 
                 $applied += $take;

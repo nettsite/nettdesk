@@ -350,18 +350,27 @@ class Document extends Model implements HasMedia
     }
 
     /**
-     * The part of an inbound payment not allocated to any invoice, which is
-     * held as credit for the client. Zero for a payment recorded before
+     * The part of an inbound payment or applied credit note not allocated to
+     * any invoice, which is held as credit for the client. Zero for a payment recorded before
      * allocation amounts were stored (null amounts): those were always fully
      * allocated. Credit already refunded to the client is no longer held.
      */
     public function heldCreditAmount(): float
     {
-        if ($this->document_type !== 'payment' || $this->direction !== 'inbound') {
+        // A payment is allocated to invoices with `payment_for` links; an applied
+        // credit note with `credited_by` links, which record the part that
+        // actually reduced an invoice's balance.
+        $linkType = match (true) {
+            $this->document_type === 'payment' && $this->direction === 'inbound' => 'payment_for',
+            $this->document_type === 'credit_note' && $this->status === 'applied' => 'credited_by',
+            default => null,
+        };
+
+        if ($linkType === null) {
             return 0.0;
         }
 
-        $links = $this->parentDocuments()->wherePivot('relationship_type', 'payment_for')->get();
+        $links = $this->parentDocuments()->wherePivot('relationship_type', $linkType)->get();
 
         if ($links->contains(fn (Document $invoice): bool => $invoice->pivot->amount === null)) {
             return 0.0;

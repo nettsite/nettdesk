@@ -355,3 +355,94 @@ it('forbids refunding credit without permission', function (): void {
         ->call('openRefundModal')
         ->assertForbidden();
 });
+
+function ccAppliedCreditNote(Document $invoice): Document
+{
+    $actor = User::factory()->create();
+    $service = app(DocumentService::class);
+
+    $creditNote = $service->createCreditNoteFromInvoice($invoice->fresh(), $actor);
+    $service->issueCreditNote($creditNote->fresh(), $actor);
+    $service->applyCreditNote($creditNote->fresh(), $invoice->fresh(), $actor);
+
+    return $creditNote->fresh();
+}
+
+function ccPaidInvoice(Party $client, float $amount): Document
+{
+    $invoice = ccSentInvoice($client, $amount);
+    app(BillingService::class)->recordPayment($invoice, ['amount' => $amount, 'date' => now()->toDateString()], null);
+
+    return $invoice->fresh();
+}
+
+it('holds the whole credit note as client credit when its invoice was already paid', function (): void {
+    $client = ccClient();
+    $creditNote = ccAppliedCreditNote(ccPaidInvoice($client, 1000.00));
+
+    expect($creditNote->heldCreditAmount())->toBe(1000.00)
+        ->and(app(BillingService::class)->clientCreditBalance($client->id, 'ZAR'))->toBe(1000.00);
+});
+
+it('holds no credit when a credit note only cancels what its invoice still owed', function (): void {
+    $client = ccClient();
+    $invoice = ccSentInvoice($client, 1000.00);
+    $creditNote = ccAppliedCreditNote($invoice);
+
+    expect($invoice->fresh()->status)->toBe('paid')
+        ->and($creditNote->heldCreditAmount())->toBe(0.0)
+        ->and(app(BillingService::class)->clientCreditBalance($client->id, 'ZAR'))->toBe(0.0);
+});
+
+it('holds only the part of a credit note that exceeded the invoice balance', function (): void {
+    $client = ccClient();
+    $invoice = ccSentInvoice($client, 1000.00);
+    app(BillingService::class)->recordPayment($invoice, ['amount' => 400.00, 'date' => now()->toDateString()], null);
+
+    $creditNote = ccAppliedCreditNote($invoice->fresh()); // credits the full 1000.00, but only 600.00 was owed
+
+    expect($creditNote->heldCreditAmount())->toBe(400.00)
+        ->and($creditNote->activities()->where('activity_type', 'credit_held')->exists())->toBeTrue();
+});
+
+it('applies credit note credit to the next invoice when it is sent', function (): void {
+    $client = ccClient();
+    $creditNote = ccAppliedCreditNote(ccPaidInvoice($client, 1000.00));
+
+    $next = ccDraftInvoice($client, 300.00);
+    app(BillingService::class)->sendInvoice($next, null);
+
+    expect($next->fresh()->status)->toBe('paid')
+        ->and($creditNote->fresh()->heldCreditAmount())->toBe(700.00);
+});
+
+it('does not treat a credit note applied before allocation amounts existed as credit', function (): void {
+    $client = ccClient();
+    $creditNote = ccAppliedCreditNote(ccPaidInvoice($client, 1000.00));
+    $creditNote->parentDocuments()->updateExistingPivot($creditNote->parentDocuments()->first()->id, ['amount' => null]);
+
+    expect($creditNote->fresh()->heldCreditAmount())->toBe(0.0)
+        ->and(app(BillingService::class)->clientCreditBalance($client->id, 'ZAR'))->toBe(0.0);
+});
+
+it('refunds credit note credit and clears the client\'s AR in the ledger', function (): void {
+    $client = ccClient();
+    $creditNote = ccAppliedCreditNote(ccPaidInvoice($client, 1000.00));
+    $arAccountId = $creditNote->receivable_account_id;
+
+    $arNet = fn (): float => (float) DB::table('postings')
+        ->where('party_id', $client->id)
+        ->where('account_id', $arAccountId)
+        ->selectRaw('COALESCE(SUM(debit), 0) - COALESCE(SUM(credit), 0) as net')
+        ->value('net');
+
+    // Invoice debit 1000, payment credit 1000, credit note credit 1000.
+    expect($arNet())->toBe(-1000.00);
+
+    $refunds = app(BillingService::class)->refundClientCredit($client->id, 1000.00, ccRefundData());
+
+    expect($refunds)->toHaveCount(1)
+        ->and($refunds[0]->payable_account_id)->toBe($arAccountId)
+        ->and($arNet())->toBe(0.0)
+        ->and($creditNote->fresh()->heldCreditAmount())->toBe(0.0);
+});
