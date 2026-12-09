@@ -406,7 +406,7 @@ new #[Layout('components.layout.app')] class extends Component
             'quantity' => '1',
             'unit_price' => '',
             'discount_percent' => '0',
-            'tax_rate' => '15',
+            'tax_rate' => app(\App\Modules\Billing\Settings\BillingSettings::class)->defaultTaxRate(),
         ];
     }
 

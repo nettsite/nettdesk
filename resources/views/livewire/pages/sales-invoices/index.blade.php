@@ -639,7 +639,7 @@ new #[Layout('components.layout.app')] class extends Component
             'account_id' => '',
             'quantity' => '1',
             'unit_price' => '',
-            'tax_rate' => '15',
+            'tax_rate' => app(\App\Modules\Billing\Settings\BillingSettings::class)->defaultTaxRate(),
         ];
     }
 

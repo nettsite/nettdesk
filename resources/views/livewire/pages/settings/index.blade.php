@@ -96,6 +96,8 @@ new #[Layout('components.layout.app')] class extends Component
 
     public ?int $nextInvoiceNumber = null;
 
+    public float|string $defaultTaxRate = 15;
+
     public string $defaultInvoiceTerms = '';
 
     public string $defaultInvoiceFooter = '';
@@ -152,6 +154,7 @@ new #[Layout('components.layout.app')] class extends Component
         $this->paymentEmailTemplateId = $billing->payment_email_template_id;
         $this->nextReceiptNumber = $billing->next_receipt_number;
         $this->nextInvoiceNumber = $billing->next_invoice_number;
+        $this->defaultTaxRate = $billing->default_tax_rate;
         $this->defaultInvoiceTerms = $billing->default_invoice_terms;
         $this->defaultInvoiceFooter = $billing->default_invoice_footer;
 
@@ -296,6 +299,7 @@ new #[Layout('components.layout.app')] class extends Component
             'paymentEmailTemplateId' => 'required|uuid|exists:nettmail_templates,id',
             'nextReceiptNumber' => 'nullable|integer|min:1',
             'nextInvoiceNumber' => 'nullable|integer|min:1',
+            'defaultTaxRate' => 'required|numeric|min:0|max:100',
             'defaultInvoiceTerms' => 'nullable|string|max:2000',
             'defaultInvoiceFooter' => 'nullable|string|max:2000',
             'reminders.*.nettmail_template_id' => 'required|uuid|exists:nettmail_templates,id',
@@ -313,6 +317,7 @@ new #[Layout('components.layout.app')] class extends Component
         $settings->payment_email_template_id = $this->paymentEmailTemplateId ?: null;
         $settings->next_receipt_number = $this->nextReceiptNumber ?: null;
         $settings->next_invoice_number = $this->nextInvoiceNumber ?: null;
+        $settings->default_tax_rate = (float) $this->defaultTaxRate;
         $settings->default_invoice_terms = $this->defaultInvoiceTerms;
         $settings->default_invoice_footer = $this->defaultInvoiceFooter;
         $settings->save();
@@ -340,6 +345,14 @@ new #[Layout('components.layout.app')] class extends Component
         if ($this->tab === 'billing') {
             $data['assetAccounts'] = Account::postable()->active()
                 ->whereHas('group.type', fn ($q) => $q->where('code', '1'))
+                ->orderBy('code')
+                ->get(['id', 'code', 'name']);
+            // The AR control account has client sub-accounts, so it is not
+            // postable; offer it alongside the postable accounts. Client
+            // sub-accounts (no children, not postable) stay out.
+            $data['receivableAccounts'] = Account::active()
+                ->whereHas('group.type', fn ($q) => $q->where('code', '1'))
+                ->where(fn ($q) => $q->where('allow_direct_posting', true)->orWhereHas('children'))
                 ->orderBy('code')
                 ->get(['id', 'code', 'name']);
             $data['liabilityAccounts'] = Account::postable()->active()
@@ -649,7 +662,7 @@ new #[Layout('components.layout.app')] class extends Component
                                 <flux:label>Default Receivable Account</flux:label>
                                 <flux:select wire:model="defaultReceivableAccountId">
                                     <flux:select.option value="">— None —</flux:select.option>
-                                    @foreach ($assetAccounts as $account)
+                                    @foreach ($receivableAccounts as $account)
                                         <flux:select.option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</flux:select.option>
                                     @endforeach
                                 </flux:select>
@@ -709,6 +722,13 @@ new #[Layout('components.layout.app')] class extends Component
                                 <flux:input wire:model="billingPeriodDay" type="number" min="1" max="28" />
                                 <flux:description>Day of month billing periods begin (1–28)</flux:description>
                                 <flux:error name="billingPeriodDay" />
+                            </flux:field>
+
+                            <flux:field>
+                                <flux:label>Default VAT Rate (%) <span class="text-danger">*</span></flux:label>
+                                <flux:input wire:model="defaultTaxRate" type="number" min="0" max="100" step="0.01" />
+                                <flux:description>Pre-filled on new invoice lines. Only used when a Tax / VAT Number is set in General settings; without one, lines start with no VAT.</flux:description>
+                                <flux:error name="defaultTaxRate" />
                             </flux:field>
                         </div>
                     </div>
