@@ -187,10 +187,10 @@ new #[Layout('components.layout.app')] class extends Component
 
     <flux:field>
         <flux:label>Status</flux:label>
-        <flux:select wire:model="isActive">
+        <x-select wire:model="isActive">
             <option value="1">Active</option>
             <option value="0">Inactive</option>
-        </flux:select>
+        </x-select>
     </flux:field>
 </x-crud.form>
 </div>

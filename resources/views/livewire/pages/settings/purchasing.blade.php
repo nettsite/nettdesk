@@ -117,14 +117,24 @@ new #[Layout('components.layout.app')] class extends Component
             <div class="grid grid-cols-2 gap-x-8 gap-y-5">
                 <flux:field>
                     <flux:label>Default Payable Account <span class="text-danger">*</span></flux:label>
-                    <x-searchable-select model="defaultPayableAccount" :options="$this->payableAccountOptions" placeholder="Select an account…" :nullable="false" />
+                    <x-select wire:model="defaultPayableAccount">
+                        <option value="" disabled>Select an account…</option>
+                        @foreach($this->payableAccountOptions as $option)
+                            <option value="{{ $option['value'] }}">{{ $option['label'] }}</option>
+                        @endforeach
+                    </x-select>
                     <flux:description>Account used as the default AP account on new invoices</flux:description>
                     <flux:error name="defaultPayableAccount" />
                 </flux:field>
 
                 <flux:field>
                     <flux:label>Default Payment Contra Account</flux:label>
-                    <x-searchable-select model="defaultPaymentContraAccountId" :options="$this->contraAccountOptions" placeholder="— None —" />
+                    <x-select wire:model="defaultPaymentContraAccountId">
+                        <option value="">— None —</option>
+                        @foreach($this->contraAccountOptions as $option)
+                            <option value="{{ $option['value'] }}">{{ $option['label'] }}</option>
+                        @endforeach
+                    </x-select>
                     <flux:description>Account credited when a purchase invoice payment is recorded — usually the bank account, or Drawings/a loan account if payments are made from a personal card</flux:description>
                     <flux:error name="defaultPaymentContraAccountId" />
                 </flux:field>

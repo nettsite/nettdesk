@@ -533,13 +533,13 @@ new #[Layout('components.layout.app')] class extends Component
     <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-3">
             <flux:input wire:model.live.debounce.300ms="search" placeholder="Search statements…" icon="magnifying-glass" size="sm" class="w-64" />
-            <flux:select wire:model.live="statusFilter" size="sm" class="w-40">
+            <x-select wire:model.live="statusFilter" size="sm" class="w-40" unsorted>
                 <option value="">All statuses</option>
                 <option value="queued">Queued</option>
                 <option value="received">Received</option>
                 <option value="reviewed">Reviewed</option>
                 <option value="reconciled">Reconciled</option>
-            </flux:select>
+            </x-select>
         </div>
         @can('create', \App\Modules\Core\Models\Document::class)
             <flux:button wire:click="openUpload" icon="arrow-up-tray" size="sm" variant="primary">
@@ -665,12 +665,12 @@ new #[Layout('components.layout.app')] class extends Component
             <div class="mt-4 space-y-4">
                 <flux:field>
                     <flux:label>Bank Account <span class="text-danger">*</span></flux:label>
-                    <flux:select wire:model="uploadContraAccountId">
+                    <x-select wire:model="uploadContraAccountId">
                         <option value="">Select bank account…</option>
                         @foreach($bankAccounts as $account)
                             <option value="{{ $account->id }}">{{ $account->display_name }}</option>
                         @endforeach
-                    </flux:select>
+                    </x-select>
                     <flux:description>The GL account for this bank/credit card.</flux:description>
                     <flux:error name="uploadContraAccountId" />
                 </flux:field>
@@ -678,12 +678,12 @@ new #[Layout('components.layout.app')] class extends Component
                 @if(count($bankTemplates) > 0)
                     <flux:field>
                         <flux:label>Bank Template</flux:label>
-                        <flux:select wire:model="uploadBankTemplateId">
+                        <x-select wire:model="uploadBankTemplateId">
                             <option value="">None (manual review required)</option>
                             @foreach($bankTemplates as $template)
                                 <option value="{{ $template->id }}">{{ $template->name }}</option>
                             @endforeach
-                        </flux:select>
+                        </x-select>
                         <flux:description>A saved layout template improves extraction accuracy.</flux:description>
                     </flux:field>
                 @endif
@@ -893,32 +893,32 @@ new #[Layout('components.layout.app')] class extends Component
                                         @elseif($creatingForLineId === $line->id)
                                             <div class="space-y-1.5 py-1">
                                                 @if($isCredit($line))
-                                                    <flux:select wire:model="createInvoiceId" size="sm">
+                                                    <x-select wire:model="createInvoiceId" size="sm">
                                                         <option value="">— Pay a sales invoice —</option>
                                                         @foreach($outstandingInvoices as $inv)
                                                             <option value="{{ $inv->id }}">
                                                                 {{ $inv->document_number }} · {{ $inv->party?->displayName }} · {{ number_format((float)$inv->balance_due, 2) }}
                                                             </option>
                                                         @endforeach
-                                                    </flux:select>
+                                                    </x-select>
                                                     <flux:button wire:click="createPaymentForLine('{{ $line->id }}')" size="sm" variant="ghost" icon="plus" class="w-full">Create Payment & Match</flux:button>
                                                 @else
-                                                    <flux:select wire:model="createInvoiceId" size="sm">
+                                                    <x-select wire:model="createInvoiceId" size="sm">
                                                         <option value="">— Pay a purchase invoice —</option>
                                                         @foreach($outstandingPurchaseInvoices as $inv)
                                                             <option value="{{ $inv->id }}">
                                                                 {{ $inv->document_number }} · {{ $inv->party?->displayName }} · {{ number_format((float)$inv->balance_due, 2) }}
                                                             </option>
                                                         @endforeach
-                                                    </flux:select>
+                                                    </x-select>
                                                     <flux:button wire:click="createPaymentForLine('{{ $line->id }}')" size="sm" variant="ghost" icon="plus" class="w-full">Create Payment & Match</flux:button>
                                                 @endif
-                                                <flux:select wire:model="createGlAccountId" size="sm">
+                                                <x-select wire:model="createGlAccountId" size="sm">
                                                     <option value="">— Post to GL account —</option>
                                                     @foreach($allAccounts as $account)
                                                         <option value="{{ $account->id }}">{{ $account->display_name }}</option>
                                                     @endforeach
-                                                </flux:select>
+                                                </x-select>
                                                 <flux:button wire:click="postLineToGlAccount('{{ $line->id }}')" size="sm" variant="ghost" icon="plus" class="w-full">Post & Match</flux:button>
                                                 <flux:button wire:click="cancelCreateForLine" size="sm" variant="ghost" class="w-full">Cancel</flux:button>
                                             </div>

@@ -207,12 +207,12 @@ new #[Layout('components.layout.app')] class extends Component
 
     <flux:field>
         <flux:label>Role</flux:label>
-        <flux:select wire:model="selectedRole">
+        <x-select wire:model="selectedRole">
             <option value="">No role</option>
             @foreach($roles as $role)
                 <option value="{{ $role }}">{{ $role }}</option>
             @endforeach
-        </flux:select>
+        </x-select>
     </flux:field>
 </x-crud.form>
 </div>

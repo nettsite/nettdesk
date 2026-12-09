@@ -181,12 +181,12 @@ new #[Layout('components.layout.app')] class extends Component
 <x-crud.form title="Account Group" :editing="$editingId !== null">
     <flux:field>
         <flux:label>Account Type <span class="text-danger">*</span></flux:label>
-        <flux:select wire:model="accountTypeId">
+        <x-select wire:model="accountTypeId">
             <option value="">Select type…</option>
             @foreach($accountTypes as $type)
                 <option value="{{ $type->id }}">{{ $type->name }}</option>
             @endforeach
-        </flux:select>
+        </x-select>
         <flux:error name="accountTypeId" />
     </flux:field>
 
@@ -210,10 +210,10 @@ new #[Layout('components.layout.app')] class extends Component
 
     <flux:field>
         <flux:label>Status</flux:label>
-        <flux:select wire:model="isActive">
+        <x-select wire:model="isActive">
             <option value="1">Active</option>
             <option value="0">Inactive</option>
-        </flux:select>
+        </x-select>
         <flux:error name="isActive" />
     </flux:field>
 </x-crud.form>

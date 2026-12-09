@@ -269,12 +269,12 @@ new #[Layout('components.layout.app')] class extends Component
 
     <flux:field>
         <flux:label>Restrict to Supplier</flux:label>
-        <flux:select wire:model="partyId">
+        <x-select wire:model="partyId">
             <option value="">Any supplier</option>
             @foreach($suppliers as $supplier)
                 <option value="{{ $supplier->id }}">{{ $supplier->business?->display_name }}</option>
             @endforeach
-        </flux:select>
+        </x-select>
         <flux:error name="partyId" />
     </flux:field>
 
@@ -326,10 +326,10 @@ new #[Layout('components.layout.app')] class extends Component
 
     <flux:field>
         <flux:label>Status</flux:label>
-        <flux:select wire:model="isActive">
+        <x-select wire:model="isActive">
             <option value="1">Active</option>
             <option value="0">Inactive</option>
-        </flux:select>
+        </x-select>
     </flux:field>
 </x-crud.form>
 </div>

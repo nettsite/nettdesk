@@ -803,18 +803,18 @@ new #[Layout('components.layout.app')] class extends Component
         icon="magnifying-glass"
         class="max-w-xs"
     />
-    <flux:select wire:model.live="supplierFilter" size="sm" class="max-w-xs">
+    <x-select wire:model.live="supplierFilter" size="sm" class="max-w-xs">
         <option value="">All suppliers</option>
         @foreach($supplierFilterOptions as $supplier)
             <option value="{{ $supplier->id }}">{{ $supplier->displayName }}</option>
         @endforeach
-    </flux:select>
-    <flux:select wire:model.live="paymentFilter" size="sm" class="max-w-xs">
+    </x-select>
+    <x-select wire:model.live="paymentFilter" size="sm" class="max-w-xs" unsorted>
         <option value="">All payment states</option>
         <option value="unpaid">Unpaid</option>
         <option value="partially_paid">Part Paid</option>
         <option value="paid">Paid</option>
-    </flux:select>
+    </x-select>
 </div>
 
 {{-- Bulk action bar --}}
@@ -1155,12 +1155,12 @@ new #[Layout('components.layout.app')] class extends Component
                     <div class="grid grid-cols-2 gap-3">
                         <flux:field>
                             <flux:label>Supplier</flux:label>
-                            <flux:select wire:model="headerForm.party_id">
+                            <x-select wire:model="headerForm.party_id">
                                 <option value="">— None —</option>
                                 @foreach($suppliers as $supplier)
                                     <option value="{{ $supplier->id }}">{{ $supplier->business?->display_name }}</option>
                                 @endforeach
-                            </flux:select>
+                            </x-select>
                         </flux:field>
                         <flux:field>
                             <flux:label>Reference</flux:label>
@@ -1272,12 +1272,12 @@ new #[Layout('components.layout.app')] class extends Component
                                             <input type="text" wire:model="editingLine.description" class="w-full border border-line rounded-sm px-2 py-1 text-xs" />
                                         </td>
                                         <td class="py-2 px-2">
-                                            <select wire:model="editingLine.account_id" class="w-full border border-line rounded-sm px-2 py-1 text-xs">
+                                            <x-select wire:model="editingLine.account_id" size="xs" class="w-full">
                                                 <option value="">—</option>
                                                 @foreach($accounts as $account)
                                                     <option value="{{ $account->id }}">{{ $account->code }} {{ $account->name }}</option>
                                                 @endforeach
-                                            </select>
+                                            </x-select>
                                         </td>
                                         <td class="py-2 px-2">
                                             <input type="number" wire:model="editingLine.quantity" step="0.0001" class="w-20 border border-line rounded-sm px-2 py-1 text-xs text-right" />

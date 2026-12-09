@@ -506,12 +506,12 @@ new #[Layout('components.layout.app')] class extends Component
                 ])
             >Generating this month</button>
             <div class="flex-none">
-                <flux:select wire:model.live="filterFrequency" size="sm">
+                <x-select wire:model.live="filterFrequency" size="sm" unsorted>
                     <option value="">Frequency</option>
                     @foreach($frequencies as $freq)
                         <option value="{{ $freq->value }}">{{ $freq->label() }}</option>
                     @endforeach
-                </flux:select>
+                </x-select>
             </div>
         </div>
 
@@ -652,11 +652,11 @@ new #[Layout('components.layout.app')] class extends Component
 
         <flux:field>
             <flux:label>Status</flux:label>
-            <flux:select wire:model="bulkStatus">
+            <x-select wire:model="bulkStatus">
                 <option value="">— No change —</option>
                 <option value="active">Active</option>
                 <option value="paused">Paused</option>
-            </flux:select>
+            </x-select>
             <flux:error name="bulkStatus" />
         </flux:field>
 
@@ -669,23 +669,23 @@ new #[Layout('components.layout.app')] class extends Component
 
         <flux:field>
             <flux:label>Payment terms</flux:label>
-            <flux:select wire:model="bulkPaymentTermId">
+            <x-select wire:model="bulkPaymentTermId">
                 <option value="">— No change —</option>
                 <option value="none">— Use client default —</option>
                 @foreach($paymentTerms as $term)
                     <option value="{{ $term->id }}">{{ $term->name }}</option>
                 @endforeach
-            </flux:select>
+            </x-select>
             <flux:error name="bulkPaymentTermId" />
         </flux:field>
 
         <flux:field>
             <flux:label>Send automatically</flux:label>
-            <flux:select wire:model="bulkAutoSend">
+            <x-select wire:model="bulkAutoSend">
                 <option value="">— No change —</option>
                 <option value="1">On</option>
                 <option value="0">Off</option>
-            </flux:select>
+            </x-select>
             <flux:error name="bulkAutoSend" />
         </flux:field>
 
@@ -740,22 +740,22 @@ new #[Layout('components.layout.app')] class extends Component
                 <div class="grid grid-cols-2 gap-4">
                     <flux:field class="col-span-2">
                         <flux:label>Client <span class="text-danger">*</span></flux:label>
-                        <flux:select wire:model="clientId">
+                        <x-select wire:model="clientId">
                             <option value="">— Select client —</option>
                             @foreach($clients as $client)
                                 <option value="{{ $client->id }}">{{ $client->business?->display_name }}</option>
                             @endforeach
-                        </flux:select>
+                        </x-select>
                         <flux:error name="clientId" />
                     </flux:field>
 
                     <flux:field>
                         <flux:label>Frequency <span class="text-danger">*</span></flux:label>
-                        <flux:select wire:model="frequency">
+                        <x-select wire:model="frequency" unsorted>
                             @foreach($frequencies as $freq)
                                 <option value="{{ $freq->value }}">{{ $freq->label() }}</option>
                             @endforeach
-                        </flux:select>
+                        </x-select>
                         <flux:error name="frequency" />
                     </flux:field>
 
@@ -790,12 +790,12 @@ new #[Layout('components.layout.app')] class extends Component
 
                     <flux:field class="col-span-2">
                         <flux:label>Payment Terms</flux:label>
-                        <flux:select wire:model="paymentTermId">
+                        <x-select wire:model="paymentTermId">
                             <option value="">— Use client default —</option>
                             @foreach($paymentTerms as $term)
                                 <option value="{{ $term->id }}">{{ $term->name }}</option>
                             @endforeach
-                        </flux:select>
+                        </x-select>
                         <flux:error name="paymentTermId" />
                     </flux:field>
 
@@ -844,15 +844,12 @@ new #[Layout('components.layout.app')] class extends Component
                                         />
                                     </td>
                                     <td class="px-2 py-1.5">
-                                        <select
-                                            wire:model="formLines.{{ $i }}.account_id"
-                                            class="w-full border border-line rounded-sm px-2 py-1 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
-                                        >
+                                        <x-select wire:model="formLines.{{ $i }}.account_id" size="xs" class="w-full">
                                             <option value="">—</option>
                                             @foreach($accounts as $account)
                                                 <option value="{{ $account->id }}">{{ $account->code }} {{ $account->name }}</option>
                                             @endforeach
-                                        </select>
+                                        </x-select>
                                     </td>
                                     <td class="px-2 py-1.5">
                                         <input

@@ -187,12 +187,12 @@ new #[Layout('components.layout.app')] class extends Component
 
     <flux:field>
         <flux:label>Rule <span class="text-danger">*</span></flux:label>
-        <flux:select wire:model.live="rule">
+        <x-select wire:model.live="rule">
             <option value="">Select a rule…</option>
             @foreach($rules as $ruleCase)
                 <option value="{{ $ruleCase->value }}">{{ $ruleCase->label() }}</option>
             @endforeach
-        </flux:select>
+        </x-select>
         <flux:error name="rule" />
     </flux:field>
 

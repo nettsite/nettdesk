@@ -174,33 +174,33 @@ new class extends Component
 
             <flux:field>
                 <flux:label>Status</flux:label>
-                <flux:select wire:model="status">
+                <x-select wire:model="status">
                     <option value="active">Active</option>
                     <option value="pending">Pending</option>
                     <option value="inactive">Inactive</option>
-                </flux:select>
+                </x-select>
                 <flux:error name="status" />
             </flux:field>
 
             <flux:field>
                 <flux:label>Default Payable Account</flux:label>
-                <flux:select wire:model="defaultPayableAccountId">
+                <x-select wire:model="defaultPayableAccountId">
                     <option value="">— Use system default —</option>
                     @foreach($this->liabilityAccounts as $account)
                         <option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>
                     @endforeach
-                </flux:select>
+                </x-select>
                 <flux:error name="defaultPayableAccountId" />
             </flux:field>
 
             <flux:field>
                 <flux:label>Payment Terms</flux:label>
-                <flux:select wire:model="paymentTermId">
+                <x-select wire:model="paymentTermId">
                     <option value="">— Use system default —</option>
                     @foreach($this->paymentTerms as $term)
                         <option value="{{ $term->id }}">{{ $term->name }}</option>
                     @endforeach
-                </flux:select>
+                </x-select>
                 <flux:error name="paymentTermId" />
             </flux:field>
 

@@ -212,23 +212,23 @@ new #[Layout('components.layout.app')] class extends Component
 <x-crud.form title="Account" :editing="$editingId !== null">
     <flux:field>
         <flux:label>Account Group <span class="text-danger">*</span></flux:label>
-        <flux:select wire:model="accountGroupId">
+        <x-select wire:model="accountGroupId">
             <option value="">Select group…</option>
             @foreach($accountGroups as $group)
                 <option value="{{ $group->id }}">{{ $group->code }} — {{ $group->name }} ({{ $group->type?->name }})</option>
             @endforeach
-        </flux:select>
+        </x-select>
         <flux:error name="accountGroupId" />
     </flux:field>
 
     <flux:field>
         <flux:label>Parent Account</flux:label>
-        <flux:select wire:model="parentId">
+        <x-select wire:model="parentId">
             <option value="">None (top-level)</option>
             @foreach($parentAccounts as $parent)
                 <option value="{{ $parent->id }}">{{ $parent->code }} — {{ $parent->name }}</option>
             @endforeach
-        </flux:select>
+        </x-select>
         <flux:error name="parentId" />
     </flux:field>
 
@@ -258,18 +258,18 @@ new #[Layout('components.layout.app')] class extends Component
                  browsers keep its current .value property regardless of attribute
                  patches from DOM morphing (confirmed: attribute renders correctly,
                  display doesn't follow). x-init forces the live property directly. --}}
-            <flux:select wire:model="isActive" wire:key="is-active-{{ $editingId ?? 'new' }}" x-init="$el.value = '{{ $isActive ? '1' : '0' }}'">
+            <x-select wire:model="isActive" wire:key="is-active-{{ $editingId ?? 'new' }}" x-init="$el.value = '{{ $isActive ? '1' : '0' }}'">
                 <option value="1" @selected($isActive)>Active</option>
                 <option value="0" @selected(!$isActive)>Inactive</option>
-            </flux:select>
+            </x-select>
         </flux:field>
 
         <flux:field>
             <flux:label>Allow Direct Posting</flux:label>
-            <flux:select wire:model="allowDirectPosting" wire:key="allow-direct-posting-{{ $editingId ?? 'new' }}" x-init="$el.value = '{{ $allowDirectPosting ? '1' : '0' }}'">
+            <x-select wire:model="allowDirectPosting" wire:key="allow-direct-posting-{{ $editingId ?? 'new' }}" x-init="$el.value = '{{ $allowDirectPosting ? '1' : '0' }}'">
                 <option value="1" @selected($allowDirectPosting)>Yes</option>
                 <option value="0" @selected(!$allowDirectPosting)>No</option>
-            </flux:select>
+            </x-select>
             <flux:error name="allowDirectPosting" />
         </flux:field>
     </div>

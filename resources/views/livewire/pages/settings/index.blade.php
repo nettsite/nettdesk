@@ -636,11 +636,11 @@ new #[Layout('components.layout.app')] class extends Component
                     <div class="col-span-2">
                         <flux:field class="max-w-xs">
                             <flux:label>Financial Year Start Month <span class="text-danger">*</span></flux:label>
-                            <flux:select wire:model="financialYearStartMonth">
+                            <x-select wire:model="financialYearStartMonth" unsorted>
                                 @foreach(['1' => 'January', '2' => 'February', '3' => 'March', '4' => 'April', '5' => 'May', '6' => 'June', '7' => 'July', '8' => 'August', '9' => 'September', '10' => 'October', '11' => 'November', '12' => 'December'] as $num => $name)
-                                    <flux:select.option value="{{ $num }}">{{ $name }}</flux:select.option>
+                                    <option value="{{ $num }}">{{ $name }}</option>
                                 @endforeach
-                            </flux:select>
+                            </x-select>
                             <flux:description>Default: March (FY runs March – end of February)</flux:description>
                             <flux:error name="financialYearStartMonth" />
                         </flux:field>
@@ -660,24 +660,24 @@ new #[Layout('components.layout.app')] class extends Component
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <flux:field>
                                 <flux:label>Default Receivable Account</flux:label>
-                                <flux:select wire:model="defaultReceivableAccountId">
-                                    <flux:select.option value="">— None —</flux:select.option>
+                                <x-select wire:model="defaultReceivableAccountId">
+                                    <option value="">— None —</option>
                                     @foreach ($receivableAccounts as $account)
-                                        <flux:select.option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</flux:select.option>
+                                        <option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>
                                     @endforeach
-                                </flux:select>
+                                </x-select>
                                 <flux:description>AR control account on sales invoices</flux:description>
                                 <flux:error name="defaultReceivableAccountId" />
                             </flux:field>
 
                             <flux:field>
                                 <flux:label>Default Bank Account</flux:label>
-                                <flux:select wire:model="defaultContraAccountId">
-                                    <flux:select.option value="">— None —</flux:select.option>
+                                <x-select wire:model="defaultContraAccountId">
+                                    <option value="">— None —</option>
                                     @foreach ($assetAccounts as $account)
-                                        <flux:select.option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</flux:select.option>
+                                        <option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>
                                     @endforeach
-                                </flux:select>
+                                </x-select>
                                 <flux:description>Pre-selected when recording payments</flux:description>
                                 <flux:error name="defaultContraAccountId" />
                             </flux:field>
@@ -685,12 +685,12 @@ new #[Layout('components.layout.app')] class extends Component
 
                         <flux:field>
                             <flux:label>Tax Liability Account</flux:label>
-                            <flux:select wire:model="taxLiabilityAccountId" class="max-w-sm">
-                                <flux:select.option value="">— None —</flux:select.option>
+                            <x-select wire:model="taxLiabilityAccountId" class="max-w-sm">
+                                <option value="">— None —</option>
                                 @foreach ($liabilityAccounts as $account)
-                                    <flux:select.option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</flux:select.option>
+                                    <option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>
                                 @endforeach
-                            </flux:select>
+                            </x-select>
                             <flux:description>Liability account for output tax on sales invoices</flux:description>
                             <flux:error name="taxLiabilityAccountId" />
                         </flux:field>
@@ -707,12 +707,12 @@ new #[Layout('components.layout.app')] class extends Component
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <flux:field>
                                 <flux:label>Default Payment Terms</flux:label>
-                                <flux:select wire:model="defaultPaymentTermId">
-                                    <flux:select.option value="">— None —</flux:select.option>
+                                <x-select wire:model="defaultPaymentTermId">
+                                    <option value="">— None —</option>
                                     @foreach ($paymentTerms as $term)
-                                        <flux:select.option value="{{ $term->id }}">{{ $term->name }}</flux:select.option>
+                                        <option value="{{ $term->id }}">{{ $term->name }}</option>
                                     @endforeach
-                                </flux:select>
+                                </x-select>
                                 <flux:description>Applied when a client has no payment term</flux:description>
                                 <flux:error name="defaultPaymentTermId" />
                             </flux:field>
@@ -788,22 +788,22 @@ new #[Layout('components.layout.app')] class extends Component
                     <div class="col-span-2 divide-y divide-line">
                         <flux:field class="pb-5">
                             <flux:label>Invoice Email</flux:label>
-                            <flux:select wire:model="invoiceEmailTemplateId" class="max-w-sm">
+                            <x-select wire:model="invoiceEmailTemplateId" class="max-w-sm">
                                 @foreach ($emailTemplates as $template)
-                                    <flux:select.option value="{{ $template->id }}">{{ $template->name }}</flux:select.option>
+                                    <option value="{{ $template->id }}">{{ $template->name }}</option>
                                 @endforeach
-                            </flux:select>
+                            </x-select>
                             <flux:description>The complete invoice email: subject and body, with merge tags such as <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{first_name}}</code>, <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{invoice_number}}</code> and <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{amount_due}}</code>.</flux:description>
                             <flux:error name="invoiceEmailTemplateId" />
                         </flux:field>
 
                         <flux:field class="py-5">
                             <flux:label>Payment Email</flux:label>
-                            <flux:select wire:model="paymentEmailTemplateId" class="max-w-sm">
+                            <x-select wire:model="paymentEmailTemplateId" class="max-w-sm">
                                 @foreach ($emailTemplates as $template)
-                                    <flux:select.option value="{{ $template->id }}">{{ $template->name }}</flux:select.option>
+                                    <option value="{{ $template->id }}">{{ $template->name }}</option>
                                 @endforeach
-                            </flux:select>
+                            </x-select>
                             <flux:description>The complete payment receipt email: subject and body, with merge tags such as <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{first_name}}</code>, <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{amount}}</code>, <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{invoices}}</code> and <code class="text-xs bg-surface-alt px-1 rounded-sm">@{{credit_message}}</code> (a sentence about any credit held, blank when there is none).</flux:description>
                             <flux:error name="paymentEmailTemplateId" />
                         </flux:field>
@@ -812,11 +812,11 @@ new #[Layout('components.layout.app')] class extends Component
                             <div class="flex items-end gap-4 py-5 last:pb-0">
                                 <flux:field class="w-64 shrink-0">
                                     <flux:label>{{ $reminder['name'] }}</flux:label>
-                                    <flux:select wire:model="reminders.{{ $id }}.nettmail_template_id">
+                                    <x-select wire:model="reminders.{{ $id }}.nettmail_template_id">
                                         @foreach ($emailTemplates as $template)
-                                            <flux:select.option value="{{ $template->id }}">{{ $template->name }}</flux:select.option>
+                                            <option value="{{ $template->id }}">{{ $template->name }}</option>
                                         @endforeach
-                                    </flux:select>
+                                    </x-select>
                                     <flux:error name="reminders.{{ $id }}.nettmail_template_id" />
                                 </flux:field>
 

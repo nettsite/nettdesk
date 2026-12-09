@@ -224,12 +224,12 @@ new #[Layout('components.layout.app')] class extends Component
                 <flux:input wire:model.live="dateTo" type="date" size="sm" label="To" />
                 <flux:field>
                     <flux:label>Contra account</flux:label>
-                    <flux:select wire:model.live="contraAccountId" size="sm" class="w-48">
+                    <x-select wire:model.live="contraAccountId" size="sm" class="w-48">
                         <option value="">All accounts</option>
                         @foreach($contraAccounts as $contraAccount)
                             <option value="{{ $contraAccount->id }}">{{ $contraAccount->code }} - {{ $contraAccount->name }}</option>
                         @endforeach
-                    </flux:select>
+                    </x-select>
                 </flux:field>
             </div>
         </div>

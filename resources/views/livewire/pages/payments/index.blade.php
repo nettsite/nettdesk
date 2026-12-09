@@ -300,12 +300,12 @@ new #[Layout('components.layout.app')] class extends Component
 
         <flux:field>
             <flux:label>Client</flux:label>
-            <flux:select wire:model.live="newPaymentClientId">
-                <flux:select.option value="">Select client…</flux:select.option>
+            <x-select wire:model.live="newPaymentClientId">
+                <option value="">Select client…</option>
                 @foreach($clients as $client)
-                    <flux:select.option value="{{ $client->id }}">{{ $client->displayName }}</flux:select.option>
+                    <option value="{{ $client->id }}">{{ $client->displayName }}</option>
                 @endforeach
-            </flux:select>
+            </x-select>
             <flux:error name="newPaymentClientId" />
         </flux:field>
 

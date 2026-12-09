@@ -554,12 +554,12 @@ new #[Layout('components.layout.app')] class extends Component
         <div class="p-6 space-y-4">
             <flux:field>
                 <flux:label>Client <span class="text-danger">*</span></flux:label>
-                <flux:select wire:model="createForm.party_id">
+                <x-select wire:model="createForm.party_id">
                     <option value="">— Select client —</option>
                     @foreach($clients as $client)
                         <option value="{{ $client->id }}">{{ $client->business?->display_name }}</option>
                     @endforeach
-                </flux:select>
+                </x-select>
                 <flux:error name="createForm.party_id" />
             </flux:field>
 
@@ -658,12 +658,12 @@ new #[Layout('components.layout.app')] class extends Component
                     <div class="grid grid-cols-2 gap-3">
                         <flux:field>
                             <flux:label>Client <span class="text-danger">*</span></flux:label>
-                            <flux:select wire:model="headerForm.party_id">
+                            <x-select wire:model="headerForm.party_id">
                                 <option value="">— None —</option>
                                 @foreach($clients as $client)
                                     <option value="{{ $client->id }}">{{ $client->business?->display_name }}</option>
                                 @endforeach
-                            </flux:select>
+                            </x-select>
                         </flux:field>
                         <flux:field>
                             <flux:label>Reference</flux:label>
@@ -741,12 +741,12 @@ new #[Layout('components.layout.app')] class extends Component
                                     <tr class="border-t border-line">
                                         <td class="py-2 pr-2"><input type="text" wire:model="editingLine.description" class="w-full border border-line rounded-sm px-2 py-1 text-xs" /></td>
                                         <td class="py-2 px-2">
-                                            <select wire:model="editingLine.account_id" class="w-full border border-line rounded-sm px-2 py-1 text-xs">
+                                            <x-select wire:model="editingLine.account_id" size="xs" class="w-full">
                                                 <option value="">—</option>
                                                 @foreach($accounts as $account)
                                                     <option value="{{ $account->id }}">{{ $account->code }} {{ $account->name }}</option>
                                                 @endforeach
-                                            </select>
+                                            </x-select>
                                         </td>
                                         <td class="py-2 px-2"><input type="number" wire:model="editingLine.quantity" step="0.0001" class="w-20 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
                                         <td class="py-2 px-2"><input type="number" wire:model="editingLine.unit_price" step="0.0001" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
@@ -785,12 +785,12 @@ new #[Layout('components.layout.app')] class extends Component
                                 <tr class="border-t border-line bg-surface-alt">
                                     <td class="py-2 pr-2"><input type="text" wire:model="newLine.description" placeholder="Description" class="w-full border border-line rounded-sm px-2 py-1 text-xs" autofocus /></td>
                                     <td class="py-2 px-2">
-                                        <select wire:model="newLine.account_id" class="w-full border border-line rounded-sm px-2 py-1 text-xs">
+                                        <x-select wire:model="newLine.account_id" size="xs" class="w-full">
                                             <option value="">—</option>
                                             @foreach($accounts as $account)
                                                 <option value="{{ $account->id }}">{{ $account->code }} {{ $account->name }}</option>
                                             @endforeach
-                                        </select>
+                                        </x-select>
                                     </td>
                                     <td class="py-2 px-2"><input type="number" wire:model="newLine.quantity" step="0.0001" class="w-20 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
                                     <td class="py-2 px-2"><input type="number" wire:model="newLine.unit_price" step="0.0001" placeholder="0.00" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
@@ -832,12 +832,12 @@ new #[Layout('components.layout.app')] class extends Component
 
         <flux:field>
             <flux:label>Invoice <span class="text-danger">*</span></flux:label>
-            <flux:select wire:model="applyToInvoiceId">
+            <x-select wire:model="applyToInvoiceId">
                 <option value="">— Select invoice —</option>
                 @foreach($openInvoices as $inv)
                     <option value="{{ $inv->id }}">{{ $inv->document_number }} — {{ (float) $inv->balance_due > 0 ? $inv->currency.' '.number_format((float) $inv->balance_due, 2).' outstanding' : 'paid in full' }}</option>
                 @endforeach
-            </flux:select>
+            </x-select>
             <flux:error name="applyToInvoiceId" />
         </flux:field>
 

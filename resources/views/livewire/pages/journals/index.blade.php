@@ -674,12 +674,12 @@ new #[Layout('components.layout.app')] class extends Component
                                     <tr class="border-t border-line">
                                         <td class="py-2 pr-2"><input type="text" wire:model="editingLine.description" class="w-full border border-line rounded-sm px-2 py-1 text-xs" /></td>
                                         <td class="py-2 px-2">
-                                            <select wire:model="editingLine.account_id" class="w-full border border-line rounded-sm px-2 py-1 text-xs">
+                                            <x-select wire:model="editingLine.account_id" size="xs" class="w-full">
                                                 <option value="">—</option>
                                                 @foreach($accounts as $account)
                                                     <option value="{{ $account->id }}">{{ $account->code }} {{ $account->name }}</option>
                                                 @endforeach
-                                            </select>
+                                            </x-select>
                                         </td>
                                         <td class="py-2 px-2"><input type="number" wire:model="editingLine.debit" step="0.01" min="0" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
                                         <td class="py-2 pl-2"><input type="number" wire:model="editingLine.credit" step="0.01" min="0" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
@@ -714,12 +714,12 @@ new #[Layout('components.layout.app')] class extends Component
                                 <tr class="border-t border-line bg-surface-alt">
                                     <td class="py-2 pr-2"><input type="text" wire:model="newLine.description" placeholder="Description" class="w-full border border-line rounded-sm px-2 py-1 text-xs" autofocus /></td>
                                     <td class="py-2 px-2">
-                                        <select wire:model="newLine.account_id" class="w-full border border-line rounded-sm px-2 py-1 text-xs">
+                                        <x-select wire:model="newLine.account_id" size="xs" class="w-full">
                                             <option value="">—</option>
                                             @foreach($accounts as $account)
                                                 <option value="{{ $account->id }}">{{ $account->code }} {{ $account->name }}</option>
                                             @endforeach
-                                        </select>
+                                        </x-select>
                                     </td>
                                     <td class="py-2 px-2"><input type="number" wire:model="newLine.debit" step="0.01" min="0" placeholder="0.00" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
                                     <td class="py-2 pl-2"><input type="number" wire:model="newLine.credit" step="0.01" min="0" placeholder="0.00" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>

@@ -82,36 +82,36 @@ new #[Layout('components.layout.app')] class extends Component
 
             <flux:field>
                 <flux:label>Default Receivable Account</flux:label>
-                <flux:select wire:model="defaultReceivableAccountId" class="max-w-xs">
-                    <flux:select.option value="">— None —</flux:select.option>
+                <x-select wire:model="defaultReceivableAccountId" class="max-w-xs">
+                    <option value="">— None —</option>
                     @foreach ($assetAccounts as $account)
-                        <flux:select.option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</flux:select.option>
+                        <option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>
                     @endforeach
-                </flux:select>
+                </x-select>
                 <flux:description>AR control account used on all sales invoices</flux:description>
                 <flux:error name="defaultReceivableAccountId" />
             </flux:field>
 
             <flux:field>
                 <flux:label>Default Bank Account</flux:label>
-                <flux:select wire:model="defaultContraAccountId" class="max-w-xs">
-                    <flux:select.option value="">— None —</flux:select.option>
+                <x-select wire:model="defaultContraAccountId" class="max-w-xs">
+                    <option value="">— None —</option>
                     @foreach ($assetAccounts as $account)
-                        <flux:select.option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</flux:select.option>
+                        <option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>
                     @endforeach
-                </flux:select>
+                </x-select>
                 <flux:description>Bank account pre-selected when recording payments</flux:description>
                 <flux:error name="defaultContraAccountId" />
             </flux:field>
 
             <flux:field>
                 <flux:label>Tax Liability Account</flux:label>
-                <flux:select wire:model="taxLiabilityAccountId" class="max-w-xs">
-                    <flux:select.option value="">— None —</flux:select.option>
+                <x-select wire:model="taxLiabilityAccountId" class="max-w-xs">
+                    <option value="">— None —</option>
                     @foreach ($liabilityAccounts as $account)
-                        <flux:select.option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</flux:select.option>
+                        <option value="{{ $account->id }}">{{ $account->code }} — {{ $account->name }}</option>
                     @endforeach
-                </flux:select>
+                </x-select>
                 <flux:description>Liability account for output tax on sales invoices</flux:description>
                 <flux:error name="taxLiabilityAccountId" />
             </flux:field>
@@ -122,12 +122,12 @@ new #[Layout('components.layout.app')] class extends Component
 
             <flux:field>
                 <flux:label>Default Payment Terms</flux:label>
-                <flux:select wire:model="defaultPaymentTermId" class="max-w-xs">
-                    <flux:select.option value="">— None —</flux:select.option>
+                <x-select wire:model="defaultPaymentTermId" class="max-w-xs">
+                    <option value="">— None —</option>
                     @foreach ($paymentTerms as $term)
-                        <flux:select.option value="{{ $term->id }}">{{ $term->name }}</flux:select.option>
+                        <option value="{{ $term->id }}">{{ $term->name }}</option>
                     @endforeach
-                </flux:select>
+                </x-select>
                 <flux:description>Applied when a client has no payment term configured</flux:description>
                 <flux:error name="defaultPaymentTermId" />
             </flux:field>

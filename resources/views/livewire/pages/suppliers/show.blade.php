@@ -251,12 +251,12 @@ new #[Layout('components.layout.app')] class extends Component
             <div class="mt-3 space-y-3 rounded-lg border border-line bg-surface-alt p-3">
                 <flux:field>
                     <flux:label>Payment Terms</flux:label>
-                    <flux:select wire:model="clientPaymentTermId">
+                    <x-select wire:model="clientPaymentTermId">
                         <option value="">— Use system default —</option>
                         @foreach($paymentTerms as $term)
                             <option value="{{ $term->id }}">{{ $term->name }}</option>
                         @endforeach
-                    </flux:select>
+                    </x-select>
                     <flux:error name="clientPaymentTermId" />
                 </flux:field>
                 <div class="flex items-center gap-2">
