@@ -166,7 +166,7 @@ Each entry follows: **Symptom → Root cause → Detection probe → Fix**.
 
 ### Probe the Right Vhost
 - **Symptom:** A code change verifies in tests but a `curl` probe against the app shows the old behaviour; FPM reloads and cache clears change nothing.
-- **Root cause:** Two Merlin instances are served locally: `https://merlin.app` → `/home/will/NettSite/merlin` (deployed copy) and `https://merlin.local` / `http://merlin` → `/home/will/Projects/nettsite/merlin` (working tree). The dev `.env` sets `APP_URL=https://merlin.app`, so probes built from `APP_URL` hit the deployed copy, not the working tree. Discovered 2026-07-13.
+- **Root cause:** Two Merlin instances are served locally: `https://merlin.app` → `/home/will/NettSite/merlin` (deployed copy) and `https://merlin.local` / `http://merlin` → `/home/will/Projects/nettsite/nettdesk` (working tree). The dev `.env` sets `APP_URL=https://merlin.app`, so probes built from `APP_URL` hit the deployed copy, not the working tree. Discovered 2026-07-13.
 - **Probe:** `grep DocumentRoot /etc/apache2/sites-enabled/merlin*.conf` and confirm the target vhost's root matches the tree being verified.
 - **Fix:** Probe `https://merlin.local` for working-tree checks; treat `https://merlin.app` as the deploy target (verify it only after the deployed copy is updated).
 

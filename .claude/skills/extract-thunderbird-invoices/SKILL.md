@@ -35,7 +35,7 @@ Thunderbird MCP tools (`mcp__thunderbird-mail__*`) only work inside a live Claud
    - **Excluded**: `Projects/*`, `Clients/*`, `Tax`, `Marketing`, `Jobvine` (freelance lead notifications, not purchasing), `Google` (IARC rating notices / Business Profile reports, not billing — confirmed by inspection 2026-07-20) — never scan these, even if `--folder` isn't given.
    - If `--folder=Name` is passed, restrict to just that one folder (must be in the included list — if not, tell the user and stop).
    - Folder URI base: `imap://william%40nettsite.co.za@mail.nettmail.co.za/_NettSite/<FolderName>` (use `listFolders` if a name's exact path/casing is unclear, e.g. `Mail Blaze` has a space).
-4. Ensure `/home/will/Projects/nettsite/merlin/extracted_invoices/` exists (`mkdir -p`, skip if `--dry-run`).
+4. Ensure `/home/will/Projects/nettsite/nettdesk/extracted_invoices/` exists (`mkdir -p`, skip if `--dry-run`).
 5. Ensure `extracted_invoices/` is in `.git/info/exclude` (append if missing, skip if `--dry-run`):
    ```bash
    grep -qxF 'extracted_invoices/' .git/info/exclude || printf 'extracted_invoices/\n' >> .git/info/exclude
