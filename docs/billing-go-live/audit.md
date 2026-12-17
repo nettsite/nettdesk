@@ -6,15 +6,15 @@ Plan: `docs/billing-go-live/plan.md` (step 1).
 ## Blockers (must resolve before the live run)
 
 ### B1. Production DB is empty; real data lives in the dev DB
-- `merlin.app` → `~/NettSite/merlin` uses DB `nettsite_merlin`: 0 clients, 0 templates, 0 sales invoices.
-- `merlin.local` → working tree uses DB `merlin`: 138 clients, 27 active and 5 paused recurring templates, 1161 imported sales invoices.
+- `nettdesk.app` → `~/NettSite/nettdesk` uses DB `nettsite_merlin`: 0 clients, 0 templates, 0 sales invoices.
+- `nettdesk.local` → working tree uses DB `merlin`: 138 clients, 27 active and 5 paused recurring templates, 1161 imported sales invoices.
 - **Decision:** go live from which instance? Either import Ninja into production, or serve production from the `merlin` DB.
 
 ### B2. Production code is 67 commits behind main
 - Deployed copy is at `d68dd6e`. Since then: the journal layer, the postings view, `document_balances`, manual journals and credit-note changes, among others.
 - Deploying needs `migrate --force` on production and a post-deploy verification. Do it today, not tomorrow morning.
 
-### B3. Merlin data is a stale Ninja snapshot (last import 2026-08-30)
+### B3. NettDesk data is a stale Ninja snapshot (last import 2026-08-30)
 - No sales invoice after 2026-08-25. Sep–Nov invoices raised in Ninja are missing.
 - Template `next_invoice_date`s therefore lag. Monthly clients (CA Training, Ramson Cross, Medhold, Fitting & Handle, Target Pathology) show Sep/Aug dates although Ninja has billed them since.
 - Running `billing:generate-recurring` now would generate **12** invoices, many of them for periods Ninja already billed (double billing).
@@ -54,12 +54,12 @@ Plan: `docs/billing-go-live/plan.md` (step 1).
 - Sends happen only when someone clicks Send in the UI.
 
 ### E3. Latent auto-send paths
-- `routes/console.php` schedules `billing:generate-recurring` daily at 06:00. No cron or systemd timer runs `schedule:run` anywhere today (checked user crontab, `/etc/cron.d`, systemd timers), so it's inert. Adding a scheduler cron would auto-run it. Remove the schedule entry to keep Merlin manual-only, as you decided.
+- `routes/console.php` schedules `billing:generate-recurring` daily at 06:00. No cron or systemd timer runs `schedule:run` anywhere today (checked user crontab, `/etc/cron.d`, systemd timers), so it's inert. Adding a scheduler cron would auto-run it. Remove the schedule entry to keep NettDesk manual-only, as you decided.
 - `RecurringInvoiceService::createTemplate()` defaults `auto_send` to **true**. A new template with a mid-period start immediately generates **and emails** a pro-rata invoice. Take care when creating templates in the UI.
 - Partial-send failure: if mail to recipient 1 succeeds and recipient 2 throws, the invoice stays draft and the error is only logged. A re-send would email recipient 1 again.
 
 ### E4. Sender identity
-- From: "Merlin <merlin@nettsite.co.za>". Clients know you as NettSite. Consider `NETTMAIL_FROM_NAME`.
+- From: "NettDesk <merlin@nettsite.co.za>". Clients know you as NettSite. Consider `NETTMAIL_FROM_NAME`.
 
 ## Decisions (2026-11-19)
 
@@ -134,7 +134,7 @@ Also fixed: `documents:verify-audit-trail` crashed on every run after the first,
 6. Run `/post-deploy-verify`.
 7. Daily database backup (cron entry on the production box). It runs at noon because the box sleeps overnight, which is before the 16:00 iDrive job:
    ```bash
-   0 12 * * * cd /home/will/NettSite/merlin && /usr/bin/php artisan database:backup >> storage/logs/backup.log 2>&1
+   0 12 * * * cd /home/will/NettSite/nettdesk && /usr/bin/php artisan database:backup >> storage/logs/backup.log 2>&1
    ```
    `database:backup` writes three fixed files to `data-backups/` in the app root, rotating on each successful run: `merlin_nettsite.sql.gz` (newest) → `merlin_nettsite.sql.bak.gz` → `merlin_nettsite.sql.bbk.gz`. A failed dump leaves all three untouched. The dump holds the database only: uploaded files (logo, purchase-invoice source documents in `storage/app`) and `.env` need their own backup.
    Restore (try it once into a scratch database before you ever need it):

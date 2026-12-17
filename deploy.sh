@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Deploy the Merlin production instance (https://merlin.app) from main.
+# Deploy the NettDesk production instance (https://nettdesk.app) from main.
 #
 #   ./deploy.sh              show what is incoming, ask, then deploy
 #   ./deploy.sh --dry-run    show what is incoming and change nothing

@@ -1,6 +1,6 @@
 ---
 name: post-deploy-verify
-description: "Post-deploy verification for Merlin. Run after any git push to main. Reads .claude/deploy-checklist.md, executes probes against the target environment, reports structured pass/fail per check, diagnoses failures, and proposes (but does NOT auto-merge) fix PRs. Invoke as /post-deploy-verify [--dry-run] [--env=production|staging]."
+description: "Post-deploy verification for NettDesk. Run after any git push to main. Reads .claude/deploy-checklist.md, executes probes against the target environment, reports structured pass/fail per check, diagnoses failures, and proposes (but does NOT auto-merge) fix PRs. Invoke as /post-deploy-verify [--dry-run] [--env=production|staging]."
 license: MIT
 metadata:
   author: will
@@ -8,7 +8,7 @@ metadata:
 
 # post-deploy-verify
 
-Post-deploy verification skill for Merlin. Reads `.claude/deploy-checklist.md`, runs probes, reports pass/fail, and proposes fixes.
+Post-deploy verification skill for NettDesk. Reads `.claude/deploy-checklist.md`, runs probes, reports pass/fail, and proposes fixes.
 
 ---
 
@@ -26,7 +26,7 @@ Post-deploy verification skill for Merlin. Reads `.claude/deploy-checklist.md`, 
 
 1. Read `.claude/deploy-checklist.md` into memory. This file is the source of truth for all known gotchas.
 2. Determine `TARGET_URL`:
-   - `--dry-run` → read `APP_URL` from `.env` (e.g. `http://merlin`)
+   - `--dry-run` → read `APP_URL` from `.env` (e.g. `http://nettdesk`)
    - `--env=production` → read `PROD_URL` from `.env.production` or ask the user
    - `--env=staging` → read `STAGING_URL` from `.env.staging` or ask the user
 3. Determine `SSH_TARGET`:
@@ -35,7 +35,7 @@ Post-deploy verification skill for Merlin. Reads `.claude/deploy-checklist.md`, 
 4. Note the latest commit SHA: `git rev-parse --short HEAD`
 5. Print banner:
    ```
-   === Merlin post-deploy-verify ===
+   === NettDesk post-deploy-verify ===
    Target : <TARGET_URL>
    Mode   : <dry-run|production|staging>
    Commit : <SHA>
@@ -268,7 +268,7 @@ Example failure output:
 
 [FAIL] 1.11 Storage Link
   Root cause : public/storage symlink missing after fresh deploy
-  Fix (manual): ssh <host> && cd /var/www/merlin && php artisan storage:link
+  Fix (manual): ssh <host> && cd /var/www/nettdesk && php artisan storage:link
   Fix (code)  : Add `php artisan storage:link` to deploy script / Dockerfile CMD
 
   Proposed fix PR:

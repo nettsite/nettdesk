@@ -1,4 +1,4 @@
-# Merlin — Full Project Review
+# NettDesk — Full Project Review
 
 **Date:** 2026-06-11
 **Scope:** Suitability & completeness of functionality, efficiency & performance, test coverage.

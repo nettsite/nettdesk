@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 56" width="196" height="56" role="img" aria-label="Merlin">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 56" width="196" height="56" role="img" aria-label="NettDesk">
   <!-- Icon mark (32×32 source scaled to 48×48) -->
   <g transform="scale(1.5)">
     <rect x="2" y="2" width="28" height="28" rx="7" fill="#1A1A1A"/>
@@ -13,5 +13,5 @@
     font-size="30"
     letter-spacing="-0.03em"
     fill="#1A1A1A"
-  >Merlin</text>
+  >NettDesk</text>
 </svg>

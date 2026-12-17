@@ -1,6 +1,6 @@
 # Aikido Security scan — fixes, 2026-11-23
 
-Aikido Security scanned this repo (`nettsite/merlin`) and reported a batch of
+Aikido Security scanned this repo (`nettsite/nettdesk`) and reported a batch of
 "Improper Access Control" findings, then a much larger "AutoFix" dashboard
 report (99+ findings). This document records what was verified and fixed
 across three rounds, what turned out to be false positives, and what's still
@@ -17,7 +17,7 @@ The larger "AutoFix" PDF cited files that never existed in this repo —
 `app/Actions/Messaging/PostReply.php`, `app/Models/Member.php`. Confirmed via
 `git log --all` and a full `app/Actions` directory search — it was never there.
 The user confirmed Aikido is pointed at the correct repo
-(`https://github.com/nettsite/merlin`), ruling out a wrong-repo cause. These
+(`https://github.com/nettsite/nettdesk`), ruling out a wrong-repo cause. These
 findings are the AI scanner hallucinating against files that don't exist.
 **Any finding citing one of those paths should be ignored, not acted on.**
 

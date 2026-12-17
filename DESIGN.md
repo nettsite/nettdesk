@@ -1,6 +1,6 @@
-# Merlin app — design guide
+# NettDesk app — design guide
 
-This document is the source of truth for visual decisions in the Merlin app
+This document is the source of truth for visual decisions in the NettDesk app
 (Laravel + Filament). It exists so the app feels like the same product as the
 marketing site at `merlinapp.io`, and so future contributors (human or AI)
 make consistent choices without having to re-derive them.
@@ -14,13 +14,13 @@ make consistent choices without having to re-derive them.
 
 These are non-negotiable and apply regardless of which direction wins:
 
-1. **Warm + human, not enterprise-cold.** Merlin replaces a bookkeeper. It should feel like a thoughtful colleague, not a control panel.
+1. **Warm + human, not enterprise-cold.** NettDesk replaces a bookkeeper. It should feel like a thoughtful colleague, not a control panel.
 2. **Show the data, don't decorate it.** The product is a ledger. Tabular numerics, real supplier names, real account codes — never lorem ipsum or stock illustrations.
 3. **No emoji** as UI elements. Use icons (Heroicons, already bundled with Filament) or numbered markers.
 4. **No gradient backgrounds.** Flat surfaces, optionally one very subtle linear fade in the marketing hero. App surfaces are solid.
 5. **Tone in copy.** Direct, second person, present tense. "Post to ledger" not "Submit posting request". "Needs review · 4" not "There are 4 items requiring your attention".
 6. **Confidence is a first-class UI concept.** Every AI suggestion shows a confidence pill. Users learn to read these like a fuel gauge.
-7. **Audit trail visible by default.** "Posted by Merlin · 92% confidence · matched supplier history (11 prior)" should appear next to the entry, not buried in a drawer.
+7. **Audit trail visible by default.** "Posted by NettDesk · 92% confidence · matched supplier history (11 prior)" should appear next to the entry, not buried in a drawer.
 
 ## Tokens
 
@@ -115,7 +115,7 @@ Use shadows sparingly. Tables don't get shadows. Cards in a grid don't get shado
 
 ### Confidence pill
 
-The most distinctive Merlin UI element. Use everywhere an AI decision is shown.
+The most distinctive NettDesk UI element. Use everywhere an AI decision is shown.
 
 ```html
 <span class="confidence-pill confidence-pill--high">92% confidence</span>
@@ -262,7 +262,7 @@ Use it in a Filament `TextColumn` via `formatStateUsing(fn ($state) => view('com
 - **Don't use Filament's purple primary by default.** It's the marketing site's old palette and we've moved on.
 - **Don't add hero-style gradient banners** to admin pages. Marketing-site flair doesn't belong here.
 - **Don't show currency without tabular figures.** Misaligned columns of money are a credibility problem in a bookkeeping product.
-- **Don't use the wizard metaphor in microcopy.** No "Let Merlin's magic…", no "✨", no "spell". The product name is a vibe, not a theme.
+- **Don't use the wizard metaphor in microcopy.** No "Let NettDesk's magic…", no "✨", no "spell". The product name is a vibe, not a theme.
 - **Don't add icons next to every label.** Icons should mark *types* (supplier, invoice, account) not decorate every row.
 - **Don't introduce new accent colors.** If you need to differentiate states, use the semantic colors (success/warning/danger/info) — not new hues.
 

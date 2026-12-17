@@ -29,7 +29,7 @@ across every party they represent). Useful for bookkeepers; depends on the switc
 
 ## Portal — supplier self-service
 
-**Parked.** Suppliers logging in to: see purchase invoices Merlin received from them and their
+**Parked.** Suppliers logging in to: see purchase invoices NettDesk received from them and their
 processing status, and submit new invoices straight into the LLM extraction pipeline. Roughly
 doubles the portal build. Clients (view + pay sales invoices) ship first.
 

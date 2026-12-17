@@ -58,7 +58,7 @@ flowchart LR
 
 **Goal:** First real, live run succeeds end-to-end — on purpose, not by accident.
 
-- InvoiceNinja's recurring billing is triggered manually (no cron) — nothing to disable there. Merlin stays the same for now: manual trigger only, no scheduled auto-send, until go-live is explicitly confirmed.
+- InvoiceNinja's recurring billing is triggered manually (no cron) — nothing to disable there. NettDesk stays the same for now: manual trigger only, no scheduled auto-send, until go-live is explicitly confirmed.
 - Switch `MAIL_MAILER` back to the real delivery driver only when ready to actually go live — not before.
 - Run `billing:generate-recurring` for real (manually triggered), confirm mail actually sends this time.
 - Watch the first live cycle and confirm at least one client received their invoice correctly.
