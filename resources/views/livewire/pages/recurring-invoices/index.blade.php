@@ -306,7 +306,7 @@ new #[Layout('components.layout.app')] class extends Component
             'description' => $line->description,
             'account_id' => $line->account_id ?? '',
             'quantity' => (string) $line->quantity,
-            'unit_price' => (string) $line->unit_price,
+            'unit_price' => \App\Modules\Core\Models\DocumentLine::formatPrice($line->unit_price),
             'discount_percent' => (string) $line->discount_percent,
             'tax_rate' => (string) ($line->tax_rate ?? ''),
         ])->all();

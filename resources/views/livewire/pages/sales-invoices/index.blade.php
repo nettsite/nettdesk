@@ -587,7 +587,7 @@ new #[Layout('components.layout.app')] class extends Component
             'description' => $line->description ?? '',
             'account_id' => $line->account_id ?? '',
             'quantity' => (string) $line->quantity,
-            'unit_price' => (string) $line->unit_price,
+            'unit_price' => \App\Modules\Core\Models\DocumentLine::formatPrice($line->unit_price),
             'tax_rate' => (string) ($line->tax_rate ?? ''),
         ];
     }
@@ -1699,7 +1699,7 @@ new #[Layout('components.layout.app')] class extends Component
                                         <td class="py-2.5 pr-4 text-ink whitespace-pre-line">{{ $line->description ?? '—' }}</td>
                                         <td class="py-2.5 px-4 text-ink-soft">{{ $line->account?->display_name ?? '—' }}</td>
                                         <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">{{ $line->quantity }}</td>
-                                        <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">{{ $currencySymbol }}{{ number_format((float) $line->unit_price, 4) }}</td>
+                                        <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">{{ $currencySymbol }}{{ \App\Modules\Core\Models\DocumentLine::formatPrice($line->unit_price, true) }}</td>
                                         @if($showTax)
                                         <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">
                                             {{ $line->tax_rate !== null ? number_format((float) $line->tax_rate, 2).'%' : '—' }}

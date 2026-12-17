@@ -400,3 +400,23 @@ it('hides the tax column when the company has no VAT number and no line carries 
         ->call('openDetail', $doc->id)
         ->assertSee('Tax%');
 });
+
+it('shows and edits unit prices to two decimals', function (): void {
+    expect(DocumentLine::formatPrice('300.0000'))->toBe('300.00')
+        ->and(DocumentLine::formatPrice('1234.5000', true))->toBe('1,234.50')
+        ->and(DocumentLine::formatPrice('0.0125'))->toBe('0.01');
+
+    $doc = siDraft();
+    $line = $doc->lines()->create([
+        'line_number' => 1, 'type' => 'service', 'description' => 'Fee', 'quantity' => 10,
+        'unit_price' => 300, 'discount_percent' => 0, 'discount_amount' => 0,
+    ]);
+    $this->actingAs(siUserWith(['documents-view-any', 'documents-view', 'documents-update']));
+
+    Livewire::test('pages.sales-invoices.index')
+        ->call('openDetail', $doc->id)
+        ->assertSee('300.00')
+        ->assertDontSee('300.0000')
+        ->call('editLine', $line->id)
+        ->assertSet('editingLine.unit_price', '300.00');
+});

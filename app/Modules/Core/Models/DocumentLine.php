@@ -40,6 +40,12 @@ class DocumentLine extends Model
         'metadata',
     ];
 
+    /** A unit price to two decimals (300.00), with a thousands separator when displayed. */
+    public static function formatPrice(mixed $value, bool $thousands = false): string
+    {
+        return number_format((float) $value, 2, '.', $thousands ? ',' : '');
+    }
+
     protected function casts(): array
     {
         return [
