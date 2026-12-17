@@ -15,6 +15,14 @@ class InvalidDocumentStateException extends RuntimeException
         ));
     }
 
+    public static function cannotAmend(Document $doc): self
+    {
+        return new self(sprintf(
+            'Invoice [%s] cannot be amended: only a sent invoice with no payments or credit notes applied can be. Use a credit note for anything else.',
+            $doc->document_number,
+        ));
+    }
+
     public static function transition(Document $doc, string $to): self
     {
         return new self(sprintf(

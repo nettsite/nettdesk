@@ -102,6 +102,33 @@ class DocumentService
         $this->transition($invoice, 'cancelled', $by, 'Invoice cancelled (zero value).');
     }
 
+    /**
+     * Reopen a sent, unpaid invoice as a draft so its lines can be changed. The
+     * postings view derives from status, so the invoice leaves the ledger now and
+     * comes back, with the amended figures, when it is sent again (same number).
+     */
+    public function amend(Document $invoice, ?User $by): void
+    {
+        DB::transaction(function () use ($invoice, $by): void {
+            // Lock and reload so a payment landing at the same moment can't slip past the check.
+            $invoice->setRawAttributes(Document::lockForUpdate()->findOrFail($invoice->id)->getAttributes());
+            $invoice->unsetRelations();
+
+            if (! $invoice->canBeAmended()) {
+                throw InvalidDocumentStateException::cannotAmend($invoice);
+            }
+
+            $previousTotal = $invoice->total;
+
+            $this->transition($invoice, 'draft', $by, 'Invoice reopened for amendment.');
+
+            $invoice->amended_at = now()->toDateString();
+            $invoice->saveQuietly();
+
+            $this->recordActivity($invoice, $by, 'amended', 'Invoice amended.', ['previous_total' => $previousTotal]);
+        });
+    }
+
     public function recordResend(Document $doc, ?User $by): void
     {
         $this->recordActivity($doc, $by, 'resent', 'Invoice resent to client.');
@@ -850,7 +877,7 @@ class DocumentService
             ],
             'sales_invoice' => [
                 'draft' => ['sent'],
-                'sent' => ['partially_paid', 'paid', 'cancelled'],
+                'sent' => ['partially_paid', 'paid', 'cancelled', 'draft'],
                 'partially_paid' => ['paid'],
                 'paid' => [],
                 // Zero-value invoices only (see Document::canBeCancelled()); terminal.

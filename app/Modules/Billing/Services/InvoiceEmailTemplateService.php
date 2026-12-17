@@ -42,7 +42,7 @@ class InvoiceEmailTemplateService
             $renderer = new MergeTagRenderer;
 
             return [
-                'subject' => $renderer->render($nettMailTemplate->subject ?: self::DEFAULT_INVOICE_SUBJECT, $values),
+                'subject' => $this->amendedPrefix($invoice, $emailTemplate === null).$renderer->render($nettMailTemplate->subject ?: self::DEFAULT_INVOICE_SUBJECT, $values),
                 'html' => $renderer->render($nettMailTemplate->html ?? '', $this->htmlValues($values)),
             ];
         }
@@ -53,13 +53,21 @@ class InvoiceEmailTemplateService
             throw new RuntimeException('No invoice email template configured. Run the BillingEmailTemplateSeeder.');
         }
 
-        $subject = $this->substitute($emailTemplate->subject, $values);
+        $subject = $this->amendedPrefix($invoice, $isInvoiceEmail).$this->substitute($emailTemplate->subject, $values);
         $html = $this->substitute($emailTemplate->body, $this->htmlValues($values));
 
         return ['subject' => $subject, 'html' => $html];
     }
 
     /**
+    /**
+     * The invoice email itself (not a reminder) is flagged once the invoice has been amended.
+     */
+    private function amendedPrefix(Document $invoice, bool $isInvoiceEmail): string
+    {
+        return $isInvoiceEmail && $invoice->amended_at !== null ? 'Amended: ' : '';
+    }
+
      * Render a billing email for a specific {@see BillingEmailTemplate} row, with the
      * subject and/or body text replaced for this send only (the override is never
      * written back to the template). Falls back to the row's own content — its NettMail

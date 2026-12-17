@@ -98,6 +98,7 @@ class Document extends Model implements HasMedia
         return [
             'issue_date' => 'date',
             'due_date' => 'date',
+            'amended_at' => 'date',
             'exchange_rate' => 'decimal:6',
             'exchange_rate_date' => 'date',
             'exchange_rate_provisional' => 'boolean',
@@ -426,6 +427,19 @@ class Document extends Model implements HasMedia
             && abs((float) $this->amount_paid) < 0.005
             && abs((float) $this->balance_due) < 0.005
             && ! $this->childDocuments()->exists();
+    }
+
+    /**
+     * A sent invoice nothing has been paid or credited against can be reopened as
+     * a draft to change its lines. Once money or a credit note touches it, a
+     * credit note is the only correction.
+     */
+    public function canBeAmended(): bool
+    {
+        return $this->document_type === 'sales_invoice'
+            && $this->status === 'sent'
+            && abs((float) $this->amount_paid) < 0.005
+            && abs((float) $this->credits_applied) < 0.005;
     }
 
     public function scopeSalesInvoices(Builder $query): Builder

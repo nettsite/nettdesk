@@ -864,6 +864,22 @@ new #[Layout('components.layout.app')] class extends Component
         $this->openDetail($doc->id);
     }
 
+    public function amend(): void
+    {
+        $doc = Document::findOrFail($this->detailId);
+        $this->authorize('update', $doc);
+
+        try {
+            app(DocumentService::class)->amend($doc, Auth::user());
+        } catch (InvalidDocumentStateException $e) {
+            $this->addError('amend', $e->getMessage());
+
+            return;
+        }
+
+        $this->openDetail($doc->id);
+    }
+
     public function applyClientCredit(): void
     {
         $this->authorize('can-record-payments');
@@ -1423,6 +1439,11 @@ new #[Layout('components.layout.app')] class extends Component
                         <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium {{ $badgeClass }}">
                             {{ $detail->is_fully_credited ? 'Credited' : ucfirst($detail->status) }}
                         </span>
+                        @if($detail->amended_at)
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-amber-50 text-amber-700">
+                                Amended {{ $detail->amended_at->format('d M Y') }}
+                            </span>
+                        @endif
                     </div>
                     <p class="text-sm text-ink-soft mt-1">
                         {{ $detail->party?->business?->display_name ?? 'No client' }}
@@ -1433,6 +1454,9 @@ new #[Layout('components.layout.app')] class extends Component
                             · Ref: {{ $detail->reference }}
                         @endif
                     </p>
+                    @error('amend')
+                        <p class="text-xs text-danger mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div class="flex items-center gap-2">
                     {{-- Edit header (draft only) --}}
@@ -1449,6 +1473,17 @@ new #[Layout('components.layout.app')] class extends Component
                     @if($detail->status === 'draft')
                         @can('can-send-sales-invoices')
                             <flux:button wire:click="openSendModal" size="xs" variant="ghost" icon="paper-airplane">Send</flux:button>
+                        @endcan
+                    @endif
+
+                    {{-- Amend: reopen a sent, unpaid invoice as a draft --}}
+                    @if($detail->canBeAmended())
+                        @can('update', $detail)
+                            <flux:button
+                                wire:click="amend"
+                                wire:confirm="Reopen this invoice for editing? It leaves the ledger until you send it again, and the client is emailed the amended invoice when you do."
+                                size="xs" variant="ghost" icon="pencil-square"
+                            >Amend</flux:button>
                         @endcan
                     @endif
 

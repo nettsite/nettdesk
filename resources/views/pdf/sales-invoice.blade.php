@@ -136,6 +136,9 @@
             <div class="info-box">
                 <table>
                     <tr><td>Invoice Number</td><td class="value">{{ $invoice->document_number }}</td></tr>
+                    @if($invoice->amended_at)
+                        <tr><td>Amended</td><td class="value">{{ $invoice->amended_at->format('F j, Y') }}</td></tr>
+                    @endif
                     <tr><td>Invoice Date</td><td class="value">{{ $invoice->issue_date?->format('F j, Y') }}</td></tr>
                     @if($invoice->due_date)
                         <tr><td>Due Date</td><td class="value">{{ $invoice->due_date->format('F j, Y') }}</td></tr>
