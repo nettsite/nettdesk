@@ -182,3 +182,14 @@ it('still prints a footer that is not about the bank account', function (): void
     expect(renderInvoicePdf(pdfInvoice(['footer' => 'Thank you for your business.'])))
         ->toContain('Thank you for your business.');
 });
+
+it('keeps line breaks in a multi-line description and still escapes HTML', function (): void {
+    $invoice = pdfInvoice();
+    $invoice->lines()->first()->update(['description' => "Retainer\nNovember <b>2026</b>"]);
+
+    $html = renderInvoicePdf($invoice->fresh(['party.business', 'lines']));
+
+    expect($html)
+        ->toContain("Retainer<br />\nNovember &lt;b&gt;2026&lt;/b&gt;")
+        ->not->toContain('<b>2026</b>');
+});

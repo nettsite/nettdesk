@@ -1593,6 +1593,11 @@ new #[Layout('components.layout.app')] class extends Component
                         @endcan
                     @endif
                 </div>
+                @php
+                    // Tax is only levied with a VAT number; keep the column if an existing line already carries a rate.
+                    $showTax = trim(app(\App\Modules\Core\Settings\CompanySettings::class)->tax_number) !== ''
+                        || $lines->contains(fn ($l) => (float) $l->tax_rate > 0);
+                @endphp
                 <div class="overflow-x-auto">
                     <table class="w-full text-xs border-separate border-spacing-0">
                         <thead>
@@ -1601,7 +1606,9 @@ new #[Layout('components.layout.app')] class extends Component
                                 <th class="text-left py-2 px-4">Account</th>
                                 <th class="text-right py-2 px-4 whitespace-nowrap">Qty</th>
                                 <th class="text-right py-2 px-4 whitespace-nowrap">Rate</th>
-                                <th class="text-right py-2 px-4 whitespace-nowrap">Tax%</th>
+                                @if($showTax)
+                                    <th class="text-right py-2 px-4 whitespace-nowrap">Tax%</th>
+                                @endif
                                 <th class="text-right py-2 pl-4 whitespace-nowrap">Total</th>
                                 @if($detail->status === 'draft')
                                     <th class="w-12"></th>
@@ -1612,11 +1619,13 @@ new #[Layout('components.layout.app')] class extends Component
                             @foreach($lines as $line)
                                 @if($editingLineId === $line->id)
                                     <tr class="border-t border-line">
-                                        <td class="py-2 pr-2">
-                                            <input type="text" wire:model="editingLine.description" class="w-full border border-line rounded-sm px-2 py-1 text-xs" />
+                                        <td colspan="{{ $showTax ? 7 : 6 }}" class="pt-2 pb-1">
+                                            <x-line-description wire:model="editingLine.description" placeholder="Description" />
                                         </td>
-                                        <td class="py-2 px-2">
-                                            <x-select wire:model="editingLine.account_id" size="xs" class="w-full">
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" class="py-2 pr-2">
+                                            <x-select wire:model="editingLine.account_id" size="sm" class="w-full">
                                                 <option value="">—</option>
                                                 @foreach($accounts as $account)
                                                     <option value="{{ $account->id }}">{{ $account->code }} {{ $account->name }}</option>
@@ -1624,14 +1633,16 @@ new #[Layout('components.layout.app')] class extends Component
                                             </x-select>
                                         </td>
                                         <td class="py-2 px-2">
-                                            <input type="number" wire:model="editingLine.quantity" step="0.0001" class="w-20 border border-line rounded-sm px-2 py-1 text-xs text-right" />
+                                            <input type="number" wire:model="editingLine.quantity" step="0.0001" class="w-24 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
                                         </td>
                                         <td class="py-2 px-2">
-                                            <input type="number" wire:model="editingLine.unit_price" step="0.0001" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" />
+                                            <input type="number" wire:model="editingLine.unit_price" step="0.0001" class="w-32 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
                                         </td>
+                                        @if($showTax)
                                         <td class="py-2 px-2">
-                                            <input type="number" wire:model="editingLine.tax_rate" step="0.01" min="0" max="100" class="w-16 border border-line rounded-sm px-2 py-1 text-xs text-right" />
+                                            <input type="number" wire:model="editingLine.tax_rate" step="0.01" min="0" max="100" class="w-24 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
                                         </td>
+                                        @endif
                                         <td class="py-2 pl-2 text-right font-medium text-ink tabular-nums whitespace-nowrap">
                                             {{ number_format((float) $line->line_total + (float) $line->tax_amount, 2) }}
                                         </td>
@@ -1650,13 +1661,15 @@ new #[Layout('components.layout.app')] class extends Component
                                     </tr>
                                 @else
                                     <tr class="border-t border-line group">
-                                        <td class="py-2.5 pr-4 text-ink">{{ $line->description ?? '—' }}</td>
+                                        <td class="py-2.5 pr-4 text-ink whitespace-pre-line">{{ $line->description ?? '—' }}</td>
                                         <td class="py-2.5 px-4 text-ink-soft">{{ $line->account?->display_name ?? '—' }}</td>
                                         <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">{{ $line->quantity }}</td>
                                         <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">{{ $currencySymbol }}{{ number_format((float) $line->unit_price, 4) }}</td>
+                                        @if($showTax)
                                         <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">
                                             {{ $line->tax_rate !== null ? number_format((float) $line->tax_rate, 2).'%' : '—' }}
                                         </td>
+                                        @endif
                                         <td class="py-2.5 pl-4 text-right font-medium text-ink tabular-nums whitespace-nowrap">
                                             {{ number_format((float) $line->line_total + (float) $line->tax_amount, 2) }}
                                         </td>
@@ -1683,11 +1696,13 @@ new #[Layout('components.layout.app')] class extends Component
                             {{-- Add line form --}}
                             @if($showAddLine)
                                 <tr class="border-t border-line bg-surface-alt">
-                                    <td class="py-2 pr-2">
-                                        <input type="text" wire:model="newLine.description" placeholder="Description" class="w-full border border-line rounded-sm px-2 py-1 text-xs" autofocus />
+                                    <td colspan="{{ $showTax ? 7 : 6 }}" class="pt-2 pb-1">
+                                        <x-line-description wire:model="newLine.description" placeholder="Description" autofocus />
                                     </td>
-                                    <td class="py-2 px-2">
-                                        <x-select wire:model="newLine.account_id" size="xs" class="w-full">
+                                </tr>
+                                <tr class="bg-surface-alt">
+                                    <td colspan="2" class="py-2 pr-2">
+                                        <x-select wire:model="newLine.account_id" size="sm" class="w-full">
                                             <option value="">—</option>
                                             @foreach($accounts as $account)
                                                 <option value="{{ $account->id }}">{{ $account->code }} {{ $account->name }}</option>
@@ -1695,14 +1710,16 @@ new #[Layout('components.layout.app')] class extends Component
                                         </x-select>
                                     </td>
                                     <td class="py-2 px-2">
-                                        <input type="number" wire:model="newLine.quantity" step="0.0001" class="w-20 border border-line rounded-sm px-2 py-1 text-xs text-right" />
+                                        <input type="number" wire:model="newLine.quantity" step="0.0001" class="w-24 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
                                     </td>
                                     <td class="py-2 px-2">
-                                        <input type="number" wire:model="newLine.unit_price" step="0.0001" placeholder="0.00" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" />
+                                        <input type="number" wire:model="newLine.unit_price" step="0.0001" placeholder="0.00" class="w-32 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
                                     </td>
+                                    @if($showTax)
                                     <td class="py-2 px-2">
-                                        <input type="number" wire:model="newLine.tax_rate" step="0.01" min="0" max="100" class="w-16 border border-line rounded-sm px-2 py-1 text-xs text-right" />
+                                        <input type="number" wire:model="newLine.tax_rate" step="0.01" min="0" max="100" class="w-24 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
                                     </td>
+                                    @endif
                                     <td class="py-2 pl-2 text-right text-ink-muted text-xs whitespace-nowrap">—</td>
                                     <td class="py-2">
                                         <div class="flex gap-1">

@@ -160,7 +160,7 @@
     <tbody>
         @foreach($lines as $line)
             <tr>
-                <td>{{ $line->description }}</td>
+                <td>{!! nl2br(e($line->description)) !!}</td>
                 <td>{{ $money($line->unit_price) }}</td>
                 <td>{{ $quantity($line->quantity) }}</td>
                 <td class="right">{{ $money($line->line_total) }}</td>

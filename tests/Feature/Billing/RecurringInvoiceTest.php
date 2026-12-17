@@ -1222,3 +1222,30 @@ it('shows the bulk bar and a checkbox column only when appropriate', function ()
         ->assertSee('1 selected')
         ->assertDontSeeHtml('wire:click="openBulkEdit"');
 });
+
+it('carries a multi-line template line description onto the generated invoice', function (): void {
+    Mail::fake();
+
+    $client = recurringClient();
+    $template = RecurringInvoice::create([
+        'client_id' => $client->id,
+        'frequency' => RecurringFrequency::Monthly,
+        'billing_period_day' => 1,
+        'start_date' => '2026-05-01',
+        'next_invoice_date' => '2026-05-01',
+        'status' => RecurringInvoiceStatus::Active,
+        'currency' => 'ZAR',
+    ]);
+    $template->lines()->create([
+        'line_number' => 1,
+        'description' => "Hosting\nSupport hours included",
+        'quantity' => 1,
+        'unit_price' => 500,
+        'discount_percent' => 0,
+        'tax_rate' => 15,
+    ]);
+
+    $doc = app(RecurringInvoiceService::class)->generateFromTemplate($template);
+
+    expect($doc->lines()->sole()->description)->toBe("Hosting\nSupport hours included");
+});

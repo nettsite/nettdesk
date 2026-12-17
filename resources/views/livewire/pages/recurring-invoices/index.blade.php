@@ -820,31 +820,34 @@ new #[Layout('components.layout.app')] class extends Component
                     </div>
 
                     @if(count($formLines) > 0)
+                    @php
+                        // Tax is only levied with a VAT number; keep the column if an existing line already carries a rate.
+                        $showTax = trim(app(\App\Modules\Core\Settings\CompanySettings::class)->tax_number) !== ''
+                            || collect($formLines)->contains(fn ($l) => (float) ($l['tax_rate'] ?? 0) > 0);
+                    @endphp
                     <div class="border border-line rounded-sm overflow-hidden">
                         <table class="w-full text-xs">
                             <thead>
                                 <tr class="bg-surface-alt border-b border-line">
-                                    <th class="px-3 py-2 text-left text-ink-muted font-semibold uppercase tracking-wide">Description</th>
-                                    <th class="px-3 py-2 text-left text-ink-muted font-semibold uppercase tracking-wide w-36">Account</th>
-                                    <th class="px-3 py-2 text-right text-ink-muted font-semibold uppercase tracking-wide w-16">Qty</th>
-                                    <th class="px-3 py-2 text-right text-ink-muted font-semibold uppercase tracking-wide w-24">Price</th>
-                                    <th class="px-3 py-2 text-right text-ink-muted font-semibold uppercase tracking-wide w-16">Tax %</th>
+                                    <th class="px-3 py-2 text-left text-ink-muted font-semibold uppercase tracking-wide">Description / Account</th>
+                                    <th class="px-3 py-2 text-right text-ink-muted font-semibold uppercase tracking-wide w-28">Qty</th>
+                                    <th class="px-3 py-2 text-right text-ink-muted font-semibold uppercase tracking-wide w-36">Price</th>
+                                    @if($showTax)
+                                        <th class="px-3 py-2 text-right text-ink-muted font-semibold uppercase tracking-wide w-28">Tax %</th>
+                                    @endif
                                     <th class="px-2 py-2 w-8"></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach($formLines as $i => $line)
+                                <tr>
+                                    <td colspan="{{ $showTax ? 5 : 4 }}" class="px-2 pt-1.5 pb-0.5">
+                                        <x-line-description wire:model="formLines.{{ $i }}.description" placeholder="Description" />
+                                    </td>
+                                </tr>
                                 <tr class="border-b border-line last:border-b-0">
                                     <td class="px-2 py-1.5">
-                                        <input
-                                            type="text"
-                                            wire:model="formLines.{{ $i }}.description"
-                                            placeholder="Description"
-                                            class="w-full border border-line rounded-sm px-2 py-1 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
-                                        />
-                                    </td>
-                                    <td class="px-2 py-1.5">
-                                        <x-select wire:model="formLines.{{ $i }}.account_id" size="xs" class="w-full">
+                                        <x-select wire:model="formLines.{{ $i }}.account_id" size="sm" class="w-full">
                                             <option value="">—</option>
                                             @foreach($accounts as $account)
                                                 <option value="{{ $account->id }}">{{ $account->code }} {{ $account->name }}</option>
@@ -857,7 +860,7 @@ new #[Layout('components.layout.app')] class extends Component
                                             wire:model="formLines.{{ $i }}.quantity"
                                             step="0.0001"
                                             min="0"
-                                            class="w-full border border-line rounded-sm px-2 py-1 text-xs text-right focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                            class="w-full border border-line rounded-sm px-2 py-1.5 text-sm text-right focus:outline-hidden focus:ring-1 focus:ring-primary"
                                         />
                                     </td>
                                     <td class="px-2 py-1.5">
@@ -867,9 +870,10 @@ new #[Layout('components.layout.app')] class extends Component
                                             step="0.01"
                                             min="0"
                                             placeholder="0.00"
-                                            class="w-full border border-line rounded-sm px-2 py-1 text-xs text-right focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                            class="w-full border border-line rounded-sm px-2 py-1.5 text-sm text-right focus:outline-hidden focus:ring-1 focus:ring-primary"
                                         />
                                     </td>
+                                    @if($showTax)
                                     <td class="px-2 py-1.5">
                                         <input
                                             type="number"
@@ -878,9 +882,10 @@ new #[Layout('components.layout.app')] class extends Component
                                             min="0"
                                             max="100"
                                             placeholder="15"
-                                            class="w-full border border-line rounded-sm px-2 py-1 text-xs text-right focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                            class="w-full border border-line rounded-sm px-2 py-1.5 text-sm text-right focus:outline-hidden focus:ring-1 focus:ring-primary"
                                         />
                                     </td>
+                                    @endif
                                     <td class="px-2 py-1.5 text-center">
                                         <button
                                             type="button"

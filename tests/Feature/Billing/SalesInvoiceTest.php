@@ -9,6 +9,7 @@ use App\Modules\Core\Models\PaymentTerm;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Services\DocumentService;
 use App\Modules\Core\Services\PartyService;
+use App\Modules\Core\Settings\CompanySettings;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 
@@ -303,4 +304,99 @@ it('creates an invoice through the Volt UI', function (): void {
 
     $doc = Document::where('document_type', 'sales_invoice')->where('party_id', $client->id)->sole();
     expect($doc->status)->toBe('draft');
+});
+
+// --- Multi-line line descriptions ---
+
+it('saves a multi-line description added to a draft invoice line', function (): void {
+    $doc = siDraft();
+    $this->actingAs(siUserWith(['documents-view-any', 'documents-view', 'documents-update']));
+
+    Livewire::test('pages.sales-invoices.index')
+        ->call('openDetail', $doc->id)
+        ->call('openAddLine')
+        ->assertSeeHtml('<textarea')
+        ->set('newLine.description', "Website retainer\nNovember 2026\nIncludes hosting")
+        ->set('newLine.unit_price', '100')
+        ->call('saveNewLine');
+
+    expect($doc->lines()->sole()->description)->toBe("Website retainer\nNovember 2026\nIncludes hosting");
+});
+
+it('edits a draft invoice line description in a textarea and keeps the line breaks', function (): void {
+    $doc = siDraft();
+    $line = $doc->lines()->create([
+        'line_number' => 1,
+        'type' => 'service',
+        'description' => 'Old',
+        'quantity' => 1,
+        'unit_price' => 100,
+        'discount_percent' => 0,
+        'discount_amount' => 0,
+    ]);
+    $this->actingAs(siUserWith(['documents-view-any', 'documents-view', 'documents-update']));
+
+    Livewire::test('pages.sales-invoices.index')
+        ->call('openDetail', $doc->id)
+        ->call('editLine', $line->id)
+        ->assertSeeHtml('<textarea')
+        ->set('editingLine.description', "First\nSecond")
+        ->call('saveLine');
+
+    expect($line->fresh()->description)->toBe("First\nSecond");
+});
+
+it('shows line breaks in a saved line description', function (): void {
+    $doc = siDraft();
+    $doc->lines()->create([
+        'line_number' => 1,
+        'type' => 'service',
+        'description' => "First\nSecond",
+        'quantity' => 1,
+        'unit_price' => 100,
+        'discount_percent' => 0,
+        'discount_amount' => 0,
+    ]);
+    $this->actingAs(siUserWith(['documents-view-any', 'documents-view']));
+
+    Livewire::test('pages.sales-invoices.index')
+        ->call('openDetail', $doc->id)
+        ->assertSeeHtml('whitespace-pre-line');
+});
+
+it('rejects a line description over 1000 characters', function (): void {
+    $doc = siDraft();
+    $this->actingAs(siUserWith(['documents-view-any', 'documents-view', 'documents-update']));
+
+    Livewire::test('pages.sales-invoices.index')
+        ->call('openDetail', $doc->id)
+        ->call('openAddLine')
+        ->set('newLine.description', str_repeat('a', 1001))
+        ->set('newLine.unit_price', '100')
+        ->call('saveNewLine')
+        ->assertHasErrors(['newLine.description']);
+});
+
+it('hides the tax column when the company has no VAT number and no line carries tax', function (): void {
+    $company = app(CompanySettings::class);
+    $company->tax_number = '';
+    $company->save();
+
+    $doc = siDraft();
+    $doc->lines()->create([
+        'line_number' => 1, 'type' => 'service', 'description' => 'Fee', 'quantity' => 1,
+        'unit_price' => 100, 'discount_percent' => 0, 'discount_amount' => 0, 'tax_rate' => 0,
+    ]);
+    $this->actingAs(siUserWith(['documents-view-any', 'documents-view', 'documents-update']));
+
+    Livewire::test('pages.sales-invoices.index')
+        ->call('openDetail', $doc->id)
+        ->assertDontSee('Tax%');
+
+    $company->tax_number = '4540254788';
+    $company->save();
+
+    Livewire::test('pages.sales-invoices.index')
+        ->call('openDetail', $doc->id)
+        ->assertSee('Tax%');
 });
