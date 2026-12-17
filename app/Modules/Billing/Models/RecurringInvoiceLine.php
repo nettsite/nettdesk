@@ -28,8 +28,8 @@ class RecurringInvoiceLine extends Model
     protected function casts(): array
     {
         return [
-            'quantity' => 'decimal:4',
-            'unit_price' => 'decimal:4',
+            'quantity' => 'decimal:2',
+            'unit_price' => 'decimal:2',
             'discount_percent' => 'decimal:2',
             'tax_rate' => 'decimal:2',
             'line_number' => 'integer',

@@ -159,8 +159,8 @@ it('creates document lines from extracted invoice data', function (): void {
 
     $line = DocumentLine::where('document_id', $document->id)->first();
     expect($line->description)->toBe('Monthly hosting fee')
-        ->and($line->quantity)->toBe('1.0000')
-        ->and($line->unit_price)->toBe('1000.0000');
+        ->and($line->quantity)->toBe('1.00')
+        ->and($line->unit_price)->toBe('1000.00');
 });
 
 it('does not duplicate lines when the job runs twice', function (): void {
@@ -501,7 +501,7 @@ it('sets exchange rate and foreign amounts when invoice is in USD', function ():
         ->and((float) $line->foreign_unit_price)->toBe(100.0)
         ->and((float) $line->foreign_line_total)->toBe(100.0)
         ->and($line->foreign_tax_amount)->not->toBeNull()
-        ->and((float) $line->unit_price)->toBe(round(100.0 * $expectedRate, 4));
+        ->and((float) $line->unit_price)->toBe(round(100.0 * $expectedRate, 2));
 });
 
 // --- Payment notification classification & matching ---

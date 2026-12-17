@@ -149,7 +149,7 @@ class RecurringInvoiceService
 
             foreach ($template->lines as $i => $line) {
                 $quantity = $isProRata
-                    ? round((float) $line->quantity * $proRataData['factor'], 4)
+                    ? round((float) $line->quantity * $proRataData['factor'], 2)
                     : (float) $line->quantity;
 
                 $description = $this->resolveDatePlaceholders($line->description, $issueDate);

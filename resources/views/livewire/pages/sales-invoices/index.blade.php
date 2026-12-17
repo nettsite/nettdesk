@@ -1668,10 +1668,10 @@ new #[Layout('components.layout.app')] class extends Component
                                             </x-select>
                                         </td>
                                         <td class="py-2 px-2">
-                                            <input type="number" wire:model="editingLine.quantity" step="0.0001" class="w-24 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
+                                            <input type="number" wire:model="editingLine.quantity" step="0.01" class="w-24 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
                                         </td>
                                         <td class="py-2 px-2">
-                                            <input type="number" wire:model="editingLine.unit_price" step="0.0001" class="w-32 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
+                                            <input type="number" wire:model="editingLine.unit_price" step="0.01" class="w-32 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
                                         </td>
                                         @if($showTax)
                                         <td class="py-2 px-2">
@@ -1745,10 +1745,10 @@ new #[Layout('components.layout.app')] class extends Component
                                         </x-select>
                                     </td>
                                     <td class="py-2 px-2">
-                                        <input type="number" wire:model="newLine.quantity" step="0.0001" class="w-24 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
+                                        <input type="number" wire:model="newLine.quantity" step="0.01" class="w-24 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
                                     </td>
                                     <td class="py-2 px-2">
-                                        <input type="number" wire:model="newLine.unit_price" step="0.0001" placeholder="0.00" class="w-32 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
+                                        <input type="number" wire:model="newLine.unit_price" step="0.01" placeholder="0.00" class="w-32 border border-line rounded-sm px-2 py-1.5 text-sm text-right" />
                                     </td>
                                     @if($showTax)
                                     <td class="py-2 px-2">

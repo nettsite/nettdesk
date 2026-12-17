@@ -866,7 +866,7 @@ class ImportFromNinja extends Command
             if ($inclusiveTax && $taxRate > 0) {
                 $gross = round($cost * $qty, 2);
                 $net = round($gross / (1 + $taxRate / 100), 2);
-                $line->unit_price = round($net / max($qty, 0.0001), 4);
+                $line->unit_price = round($net / max($qty, 0.01), 2);
                 $line->taxAmountOverride = $gross - $net;
             }
 

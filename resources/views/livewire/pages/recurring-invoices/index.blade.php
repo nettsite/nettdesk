@@ -858,7 +858,7 @@ new #[Layout('components.layout.app')] class extends Component
                                         <input
                                             type="number"
                                             wire:model="formLines.{{ $i }}.quantity"
-                                            step="0.0001"
+                                            step="0.01"
                                             min="0"
                                             class="w-full border border-line rounded-sm px-2 py-1.5 text-sm text-right focus:outline-hidden focus:ring-1 focus:ring-primary"
                                         />

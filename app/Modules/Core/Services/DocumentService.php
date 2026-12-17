@@ -590,7 +590,7 @@ class DocumentService
                 // Recompute base amounts on lines at the actual rate
                 foreach ($doc->lines()->get() as $line) {
                     if ($line->foreign_line_total !== null) {
-                        $line->unit_price = round((float) $line->foreign_unit_price * $actualRate, 4);
+                        $line->unit_price = round((float) $line->foreign_unit_price * $actualRate, 2);
                         $line->line_total = round((float) $line->foreign_line_total * $actualRate, 2);
                         $line->tax_amount = round((float) $line->foreign_tax_amount * $actualRate, 2);
                         $line->saveQuietly();

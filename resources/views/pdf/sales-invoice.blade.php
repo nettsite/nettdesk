@@ -44,7 +44,7 @@
 @php
     $currencySymbol = \App\Modules\Purchasing\Services\ExchangeRateService::currencySymbol($invoice->currency);
     $money = fn ($amount): string => $currencySymbol.number_format((float) $amount, 2, '.', ',');
-    $quantity = fn ($value): string => rtrim(rtrim(number_format((float) $value, 4, '.', ''), '0'), '.');
+    $quantity = fn ($value): string => rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.');
 
     /* Ninja stores terms/footer as HTML (<p>..</p>) or plain text with newlines; print both as escaped text. */
     $plainText = function (?string $value): string {

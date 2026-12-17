@@ -748,8 +748,8 @@ new #[Layout('components.layout.app')] class extends Component
                                                 @endforeach
                                             </x-select>
                                         </td>
-                                        <td class="py-2 px-2"><input type="number" wire:model="editingLine.quantity" step="0.0001" class="w-20 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
-                                        <td class="py-2 px-2"><input type="number" wire:model="editingLine.unit_price" step="0.0001" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
+                                        <td class="py-2 px-2"><input type="number" wire:model="editingLine.quantity" step="0.01" class="w-20 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
+                                        <td class="py-2 px-2"><input type="number" wire:model="editingLine.unit_price" step="0.01" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
                                         <td class="py-2 px-2"><input type="number" wire:model="editingLine.tax_rate" step="0.01" min="0" max="100" class="w-16 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
                                         <td class="py-2 pl-2 text-right font-medium text-ink tabular-nums whitespace-nowrap">{{ number_format((float) $line->line_total + (float) $line->tax_amount, 2) }}</td>
                                         @if($detail->status === 'draft')
@@ -766,7 +766,7 @@ new #[Layout('components.layout.app')] class extends Component
                                         <td class="py-2.5 pr-4 text-ink">{{ $line->description ?? '—' }}</td>
                                         <td class="py-2.5 px-4 text-ink-soft">{{ $line->account?->display_name ?? '—' }}</td>
                                         <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">{{ $line->quantity }}</td>
-                                        <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">{{ $currencySymbol }}{{ number_format((float) $line->unit_price, 4) }}</td>
+                                        <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">{{ $currencySymbol }}{{ number_format((float) $line->unit_price, 2) }}</td>
                                         <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">{{ $line->tax_rate !== null ? number_format((float) $line->tax_rate, 2).'%' : '—' }}</td>
                                         <td class="py-2.5 pl-4 text-right font-medium text-ink tabular-nums whitespace-nowrap">{{ number_format((float) $line->line_total + (float) $line->tax_amount, 2) }}</td>
                                         @if($detail->status === 'draft')
@@ -792,8 +792,8 @@ new #[Layout('components.layout.app')] class extends Component
                                             @endforeach
                                         </x-select>
                                     </td>
-                                    <td class="py-2 px-2"><input type="number" wire:model="newLine.quantity" step="0.0001" class="w-20 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
-                                    <td class="py-2 px-2"><input type="number" wire:model="newLine.unit_price" step="0.0001" placeholder="0.00" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
+                                    <td class="py-2 px-2"><input type="number" wire:model="newLine.quantity" step="0.01" class="w-20 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
+                                    <td class="py-2 px-2"><input type="number" wire:model="newLine.unit_price" step="0.01" placeholder="0.00" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
                                     <td class="py-2 px-2"><input type="number" wire:model="newLine.tax_rate" step="0.01" min="0" max="100" class="w-16 border border-line rounded-sm px-2 py-1 text-xs text-right" /></td>
                                     <td class="py-2 pl-2 text-right text-ink-muted text-xs whitespace-nowrap">—</td>
                                     <td class="py-2">

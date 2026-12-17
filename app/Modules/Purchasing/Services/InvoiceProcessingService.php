@@ -208,7 +208,7 @@ class InvoiceProcessingService
                 $pricesIncludeTax = $vatInclusivePrices && $taxRate !== null && $taxRate > 0;
                 $divisor = $pricesIncludeTax ? (1 + $taxRate / 100) : 1.0;
 
-                $exVatUnitPrice = round($extractedLine->unitPrice / $divisor, 4);
+                $exVatUnitPrice = round($extractedLine->unitPrice / $divisor, 2);
                 // Net line total as DocumentLine::calculateTotals() will compute it,
                 // so VAT-by-subtraction below reconstructs the gross exactly.
                 $netLineTotal = round((float) $extractedLine->quantity * $exVatUnitPrice, 2);
@@ -226,7 +226,7 @@ class InvoiceProcessingService
                     'description' => $extractedLine->description,
                     'quantity' => $extractedLine->quantity,
                     'unit_price' => $isForeign
-                        ? round($exVatUnitPrice * $exchangeRate, 4)
+                        ? round($exVatUnitPrice * $exchangeRate, 2)
                         : $exVatUnitPrice,
                     'foreign_unit_price' => $isForeign ? $exVatUnitPrice : null,
                     'foreign_line_total' => $isForeign ? $netLineTotal : null,

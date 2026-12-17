@@ -220,7 +220,7 @@ class PaymentNotificationMatcher
 
         try {
             foreach ($invoice->lines as $line) {
-                $line->unit_price = round((float) $line->unit_price * $ratio, 4);
+                $line->unit_price = round((float) $line->unit_price * $ratio, 2);
                 $line->taxAmountOverride = round((float) $line->tax_amount * $ratio, 2);
                 $line->save();
             }

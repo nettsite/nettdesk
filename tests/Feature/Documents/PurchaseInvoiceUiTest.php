@@ -233,8 +233,8 @@ it('editLine populates editingLine from the existing record', function (): void 
         ->call('editLine', $line->id)
         ->assertSet('editingLineId', $line->id)
         ->assertSet('editingLine.description', 'Cloud hosting')
-        ->assertSet('editingLine.quantity', '2.0000')
-        ->assertSet('editingLine.unit_price', '500.0000');
+        ->assertSet('editingLine.quantity', '2.00')
+        ->assertSet('editingLine.unit_price', '500.00');
 });
 
 it('saveLine persists changes when user has update permission', function (): void {

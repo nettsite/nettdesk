@@ -49,9 +49,9 @@ class DocumentLine extends Model
     protected function casts(): array
     {
         return [
-            'quantity' => 'decimal:4',
-            'unit_price' => 'decimal:4',
-            'foreign_unit_price' => 'decimal:4',
+            'quantity' => 'decimal:2',
+            'unit_price' => 'decimal:2',
+            'foreign_unit_price' => 'decimal:2',
             'foreign_line_total' => 'decimal:2',
             'foreign_tax_amount' => 'decimal:2',
             'discount_percent' => 'decimal:2',
@@ -84,6 +84,7 @@ class DocumentLine extends Model
     {
         static::saving(function (DocumentLine $line) {
             $line->guardAgainstPostedMutation();
+            $line->roundToTwoDecimals();
             $line->calculateTotals();
         });
 
@@ -164,6 +165,19 @@ class DocumentLine extends Model
     }
 
     // Calculations
+
+    /**
+     * Quantity and unit price are stored to two decimals. Round them before the
+     * totals are worked out, so line_total always agrees with what is stored.
+     */
+    private function roundToTwoDecimals(): void
+    {
+        foreach (['quantity', 'unit_price', 'foreign_unit_price'] as $attribute) {
+            if ($this->{$attribute} !== null && $this->{$attribute} !== '') {
+                $this->{$attribute} = round((float) $this->{$attribute}, 2);
+            }
+        }
+    }
 
     private function calculateTotals(): void
     {

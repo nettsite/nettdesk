@@ -4,6 +4,7 @@ use App\Exceptions\InvalidDocumentStateException;
 use App\Modules\Billing\Models\BillingEmailTemplate;
 use App\Modules\Billing\Services\BillingService;
 use App\Modules\Core\Models\Document;
+use App\Modules\Core\Models\DocumentLine;
 use App\Modules\Core\Models\Party;
 use App\Modules\Core\Models\PaymentTerm;
 use App\Modules\Core\Models\User;
@@ -419,4 +420,17 @@ it('shows and edits unit prices to two decimals', function (): void {
         ->assertDontSee('300.0000')
         ->call('editLine', $line->id)
         ->assertSet('editingLine.unit_price', '300.00');
+});
+
+it('rounds line quantity and unit price to two decimals so line_total matches what is stored', function (): void {
+    $doc = siDraft();
+    $line = $doc->lines()->create([
+        'line_number' => 1, 'type' => 'service', 'description' => 'Fee', 'quantity' => 0.254,
+        'unit_price' => 86.9565, 'discount_percent' => 0, 'discount_amount' => 0,
+    ]);
+
+    $line->refresh();
+    expect((float) $line->quantity)->toBe(0.25)
+        ->and((float) $line->unit_price)->toBe(86.96)
+        ->and((float) $line->line_total)->toBe(round(0.25 * 86.96, 2));
 });

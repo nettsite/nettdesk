@@ -1280,10 +1280,10 @@ new #[Layout('components.layout.app')] class extends Component
                                             </x-select>
                                         </td>
                                         <td class="py-2 px-2">
-                                            <input type="number" wire:model="editingLine.quantity" step="0.0001" class="w-20 border border-line rounded-sm px-2 py-1 text-xs text-right" />
+                                            <input type="number" wire:model="editingLine.quantity" step="0.01" class="w-20 border border-line rounded-sm px-2 py-1 text-xs text-right" />
                                         </td>
                                         <td class="py-2 px-2">
-                                            <input type="number" wire:model="editingLine.unit_price" step="0.0001" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" />
+                                            <input type="number" wire:model="editingLine.unit_price" step="0.01" class="w-24 border border-line rounded-sm px-2 py-1 text-xs text-right" />
                                         </td>
                                         <td class="py-2 px-2">
                                             <input type="number" wire:model="editingLine.tax_rate" step="0.01" min="0" max="100" class="w-16 border border-line rounded-sm px-2 py-1 text-xs text-right" />
@@ -1315,9 +1315,9 @@ new #[Layout('components.layout.app')] class extends Component
                                         </td>
                                         <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">{{ $line->quantity }}</td>
                                         <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">
-                                            {{ $baseCurrencySymbol }}{{ number_format((float) $line->unit_price, 4) }}
+                                            {{ $baseCurrencySymbol }}{{ number_format((float) $line->unit_price, 2) }}
                                             @if($detail->is_foreign_currency && $line->foreign_unit_price !== null)
-                                                <span class="block text-ink-muted">{{ $detailCurrencySymbol }}{{ number_format((float) $line->foreign_unit_price, 4) }}</span>
+                                                <span class="block text-ink-muted">{{ $detailCurrencySymbol }}{{ number_format((float) $line->foreign_unit_price, 2) }}</span>
                                             @endif
                                         </td>
                                         <td class="py-2.5 px-4 text-right text-ink-soft tabular-nums whitespace-nowrap">
