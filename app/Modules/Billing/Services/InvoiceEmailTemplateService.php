@@ -33,6 +33,7 @@ class InvoiceEmailTemplateService
     public function render(Document $invoice, ?BillingEmailTemplate $emailTemplate = null, string $recipientFirstName = ''): array
     {
         $values = $this->mergeTagValues($invoice, $recipientFirstName);
+        $isInvoiceEmail = $emailTemplate === null;
 
         $nettMailTemplate = $emailTemplate === null
             ? $this->invoiceEmailTemplate()
@@ -60,7 +61,6 @@ class InvoiceEmailTemplateService
     }
 
     /**
-    /**
      * The invoice email itself (not a reminder) is flagged once the invoice has been amended.
      */
     private function amendedPrefix(Document $invoice, bool $isInvoiceEmail): string
@@ -68,6 +68,7 @@ class InvoiceEmailTemplateService
         return $isInvoiceEmail && $invoice->amended_at !== null ? 'Amended: ' : '';
     }
 
+    /**
      * Render a billing email for a specific {@see BillingEmailTemplate} row, with the
      * subject and/or body text replaced for this send only (the override is never
      * written back to the template). Falls back to the row's own content — its NettMail
