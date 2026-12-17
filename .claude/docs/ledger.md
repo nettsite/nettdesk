@@ -18,6 +18,10 @@ invoice from `sent` onward, a purchase invoice from `posted` onward, a credit no
 onward (not only once applied — "immutable once issued" holds even before a credit note is ever
 used).
 
+**Amending a sent invoice** (`DocumentService::amend()`, allowed only when `Document::canBeAmended()` — sent, `amount_paid` and `credits_applied` both zero) moves it back to `draft` (`sent → draft` is a legal transition) and sets `documents.amended_at`. Because the view derives from status, the invoice simply leaves the ledger while it is a draft and returns with the new figures when sent again, same number; no postings are rewritten or reversed.
+
+**Client credit (overpayments and credit-note excess)** needs no postings of its own. A manual inbound payment document is for the *full* amount received, so the view already credits the client's AR for all of it; the invoice takes only its balance, and each `payment_for` link stores its allocated amount in `document_relationships.amount`. `Document::heldCreditAmount()` = total − allocated − refunded. A credit note's `credited_by` link likewise stores the part that actually reduced an invoice; the rest is held. Applying held credit (`BillingService::applyClientCredit()`, automatic from `sendInvoice()`, or the Apply Credit button) writes only link amounts and `amount_paid` — no posting. A refund (`refundClientCredit()`) is an outbound payment document per source (`refund_for` link) debiting the client's AR account, which the existing outbound branch of the view handles unchanged. A null link amount means a pre-existing payment, always fully allocated; imported payments and bank-reconciliation entries never count as credit.
+
 **Balance by construction, not by assertion.** AR debit = `total`; income credit =
 `SUM(line_total)`; VAT credit = `tax_total`; and `total = subtotal + tax_total`,
 `subtotal = SUM(line_total)` are already enforced by `Document::recalculateTotals()`. There is no

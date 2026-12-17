@@ -1,6 +1,6 @@
 # Manual invoice reminder emails + template system cleanup
 
-**Status:** draft
+**Status:** implemented (2026-11-26)
 **Derived from:** [intent.md](./intent.md)
 
 ## 1. Manual "Send Email" action
@@ -218,7 +218,7 @@ public function render(Document $invoice, ?BillingEmailTemplate $emailTemplate =
 }
 ```
 
-This makes reminders behave exactly like invoice/payment emails: a NettMail template wins when assigned, otherwise fall back to the Merlin-native subject/body wrapped in the base layout. No separate code path for reminders anymore.
+This makes reminders behave exactly like invoice/payment emails: a NettMail template wins when assigned, otherwise fall back to the NettDesk-native subject/body wrapped in the base layout. No separate code path for reminders anymore.
 
 ### 2.3 Settings UI
 

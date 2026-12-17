@@ -1,6 +1,6 @@
 # Amend sent invoices and roomier line descriptions
 
-**Status:** draft
+**Status:** implemented (2026-12-17)
 **Derived from:** [intent.md](./intent.md)
 
 Two independent pieces. §1 (amend) and §2 (multi-line descriptions) can ship separately; §2 is the smaller and has no ledger impact.

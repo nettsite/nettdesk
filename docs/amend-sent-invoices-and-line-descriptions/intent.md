@@ -1,6 +1,6 @@
 # Amend sent invoices and roomier line descriptions
 
-**Status:** accepted
+**Status:** implemented (2026-12-17)
 
 ## Problem
 Sometimes an invoice needs changing after it is sent but before it is paid, e.g. adding a missed line. Today lines can only be added, edited or removed while the invoice is Draft, so there is no straightforward way to do this.

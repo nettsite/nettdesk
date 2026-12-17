@@ -16,7 +16,7 @@
         <main id="docs-content">
             <article>
                 <h1>Billing Settings</h1>
-                <p>The Billing tab of <code>/settings</code> (redirected from <code>/settings/billing</code>) controls the default GL accounts used on sales invoices, when billing periods start, the fallback payment term, and which NettMail/Unlayer template is used as the branded wrapper for billing emails. Invoice and reminder email content is managed separately under the <strong>Email Templates</strong> tab.</p>
+                <p>The Billing tab of <code>/settings</code> (redirected from <code>/settings/billing</code>) controls the default GL accounts used on sales invoices, when billing periods start, the fallback payment term, the default VAT rate, invoice/receipt numbering, default invoice terms and footer, and which NettMail template is used for each billing email (invoice, payment receipt and each reminder). The page is split into <em>Accounts</em>, <em>Defaults</em>, <em>Numbering</em>, <em>Invoice Document</em> and <em>Email</em> sections.</p>
 
                 <h2 id="default-accounts">Default accounts</h2>
                 <p>Three GL accounts can be configured as system-wide defaults for the billing module:</p>
@@ -24,7 +24,7 @@
                     <thead><tr><th>Setting</th><th>Notes</th></tr></thead>
                     <tbody>
                         <tr><td>Default receivable account</td><td>The accounts receivable control account used on new sales invoices when the client has no default receivable account set. Must be an asset account.</td></tr>
-                        <tr><td>Default bank account</td><td>The bank account pre-filled in the payment recording form when a client pays a sales invoice.</td></tr>
+                        <tr><td>Default bank account (<code>default_contra_account_id</code>)</td><td>The bank account pre-filled in the payment recording form when a client pays a sales invoice, and the account client-credit refunds are paid from.</td></tr>
                         <tr><td>Tax liability account</td><td>The GL account used to post the VAT/GST liability on sales invoices.</td></tr>
                     </tbody>
                 </table>
@@ -36,40 +36,51 @@
                 <h2 id="default-payment-term">Default payment term</h2>
                 <p>Applied to new sales invoices when neither the client nor the invoice itself specifies a payment term. Leave unset to require explicit selection on each invoice. See <a href="payment-terms.html">Payment Terms</a>.</p>
 
-                <h2 id="base-email-template">Base email template</h2>
-                <p>An optional NettMail/Unlayer template used as the branded HTML wrapper for all billing emails (invoice sends and reminders). <code>InvoiceEmailTemplateService::wrapInBaseTemplate()</code> injects the compiled body HTML into the wrapper at the <code>[email_body]</code> placeholder (square brackets — not <code>{{email_body}}</code>, which Unlayer's drag-and-drop editor wraps in a <code>&lt;code&gt;</code> element). If <code>base_email_template_id</code> is null or the referenced template no longer exists, the compiled body is returned as-is.</p>
-                <p>The body is wrapped in a styled <code>&lt;div&gt;</code> before insertion, using the font and size configured via <code>nettmail.email_body_style</code> (defaults to Inter 16px). This matches the typography of the Quill editor in the Email Templates tab so the preview is representative.</p>
-                <p>Create the wrapper template in <strong>Emails &rsaquo; Templates</strong>, then select it here. See <a href="email.html">Email (NettMail)</a>.</p>
+                <h2 id="default-vat-rate">Default VAT rate</h2>
+                <p><code>default_tax_rate</code> (default 15) is the rate a new line on a sales invoice, quote, credit note or recurring template starts with. <code>BillingSettings::defaultTaxRate()</code> returns it only when <code>CompanySettings::tax_number</code> is not blank — a company without a VAT number gets an empty default, so lines start with no VAT.</p>
 
-                <h2 id="billing-email-templates">BillingEmailTemplate model</h2>
-                <p>Invoice, reminder, and receipt email content is stored as <code>BillingEmailTemplate</code> records, not as NettMail templates or as scalar settings values. The model lives at <code>App\Modules\Billing\Models\BillingEmailTemplate</code>.</p>
+                <h2 id="numbering">Numbering</h2>
+                <p><code>next_invoice_number</code> and <code>next_receipt_number</code> are floors for the next sales invoice and payment number. Null means keep counting from the highest existing number; the value advances automatically after each document, so it only needs setting to jump the sequence forward.</p>
+
+                <h2 id="invoice-document">Invoice document</h2>
+                <p><code>default_invoice_terms</code> and <code>default_invoice_footer</code> are printed on the invoice PDF when the invoice has no terms or footer of its own.</p>
+
+                <h2 id="billing-emails">Billing emails</h2>
+                <p>NettMail templates are the single source of content for billing emails. <code>BillingSettings</code> holds <code>invoice_email_template_id</code> and <code>payment_email_template_id</code>, each the <em>complete</em> email (subject and body) as authored in <strong>Emails &rsaquo; Templates</strong>. There is no longer a base/wrapper template (<code>base_email_template_id</code> and the <code>[email_body]</code> placeholder were removed by settings migration <code>2026_11_26_130000</code>) and no separate Email Templates tab.</p>
+                <p>Reminders use the same mechanism per reminder. <code>BillingEmailTemplate</code> rows (<code>App\Modules\Billing\Models\BillingEmailTemplate</code>) now carry the schedule and a link to the NettMail template to send; the Email section of the Billing tab shows, for each reminder, a NettMail template select, an <strong>Offset</strong> (business days from the due date; negative = before, positive = overdue) and an <strong>Enabled</strong> switch.</p>
                 <table>
                     <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
                     <tbody>
                         <tr><td><code>type</code></td><td>string</td><td><code>invoice</code>, <code>reminder</code>, or <code>receipt</code></td></tr>
-                        <tr><td><code>name</code></td><td>string</td><td>Display name shown in the Email Templates sidebar</td></tr>
-                        <tr><td><code>subject</code></td><td>string</td><td>Email subject line; supports <code>{{shortcodes}}</code></td></tr>
-                        <tr><td><code>body</code></td><td>text</td><td>HTML body (authored in Quill); supports <code>{{shortcodes}}</code></td></tr>
-                        <tr><td><code>offset_days</code></td><td>integer or null</td><td>Reminders only — business-day offset from due date; negative = before, positive = overdue</td></tr>
-                        <tr><td><code>enabled</code></td><td>boolean</td><td>Disabled templates are skipped by send and scheduler</td></tr>
+                        <tr><td><code>name</code></td><td>string</td><td>Display name (Early Reminder, First Reminder, Second Reminder, Final Notice…)</td></tr>
+                        <tr><td><code>nettmail_template_id</code></td><td>UUID or null</td><td>NettMail template that supplies the subject and body (migration <code>2026_11_26_112831</code>)</td></tr>
+                        <tr><td><code>subject</code>, <code>body</code></td><td>string, text</td><td>Legacy fallback content, used only when no NettMail template is set (invoice and receipt rows). Reminders always send through a NettMail template</td></tr>
+                        <tr><td><code>offset_days</code></td><td>integer or null</td><td>Reminders only — business-day offset from due date</td></tr>
+                        <tr><td><code>enabled</code></td><td>boolean</td><td>Disabled reminders are skipped by the scheduler but can still be sent manually</td></tr>
                     </tbody>
                 </table>
-                <p><code>BillingEmailTemplate::forInvoice()</code> returns the first record with <code>type = 'invoice'</code>, and <code>BillingEmailTemplate::forReceipt()</code> the first with <code>type = 'receipt'</code> — there should be exactly one of each. Reminders are fetched via <code>scopeReminder()->scopeEnabled()</code> and matched by their <code>offset_days</code> to today's business-day distance from each invoice's due date; <code>offset_days</code> has no meaning for the receipt template, since a receipt is sent at payment time, not on a due-date schedule.</p>
-                <p>Templates are seeded by <code>BillingEmailTemplateSeeder</code>. If no invoice template exists, <code>InvoiceEmailTemplateService::render()</code> throws a <code>RuntimeException</code>.</p>
+                <p><code>BillingEmailTemplate::forInvoice()</code> and <code>forReceipt()</code> return the first record of that type (the fallback rows). <code>scopeReminder()->scopeEnabled()</code> selects the reminders the <code>billing:send-reminders</code> command matches against each invoice's business-day distance from its due date. Both the command and the manual <strong>Send email</strong> action call <code>BillingService::sendReminder()</code>.</p>
+                <p>Rendering lives in <code>InvoiceEmailTemplateService</code>: <code>render()</code> (invoice and reminders — NettMail template first, then the row's own content; an invoice email whose document has <code>amended_at</code> set gets the subject prefix <code>Amended: </code>), <code>renderWithOverride()</code> (subject/body replaced for one send), <code>renderCustom()</code> (fully ad hoc) and <code>renderReceipt()</code>. If there is neither a NettMail template nor an invoice <code>BillingEmailTemplate</code>, <code>render()</code> throws a <code>RuntimeException</code>. <code>BillingEmailTemplateSeeder</code> seeds the rows and one NettMail template per reminder stage; <code>DefaultBillingSettingsSeeder</code> seeds the invoice and receipt NettMail templates.</p>
 
-                <h2 id="email-template-shortcodes">Email shortcodes</h2>
-                <p>The following <code>{{shortcodes}}</code> are available in both <code>subject</code> and <code>body</code>:</p>
+                <h2 id="email-template-shortcodes">Merge tags</h2>
+                <p>The tags are registered in <code>config/nettmail.php</code> (<code>extra_merge_tags</code>), so every one appears in the NettMail template editor, and are filled in by <code>InvoiceEmailTemplateService</code> (<code>first_name</code> is a NettMail built-in). <code>{{company_logo}}</code> renders the logo as an <code>&lt;img&gt;</code>; <code>{{company_logo_url}}</code> is its address.</p>
                 <table>
-                    <thead><tr><th>Shortcode</th><th>Description</th></tr></thead>
+                    <thead><tr><th>Tag</th><th>Description</th><th>Used in</th></tr></thead>
                     <tbody>
-                        <tr><td><code>{{invoice_number}}</code></td><td>Invoice reference (e.g. INV-2026-00042)</td></tr>
-                        <tr><td><code>{{amount}}</code></td><td>Invoice total with currency symbol</td></tr>
-                        <tr><td><code>{{amount_outstanding}}</code></td><td>Balance still owed (partial-payment aware)</td></tr>
-                        <tr><td><code>{{due_date}}</code></td><td>Payment due date (e.g. 30 Jun 2026)</td></tr>
-                        <tr><td><code>{{client_name}}</code></td><td>Client display name</td></tr>
-                        <tr><td><code>{{company_name}}</code></td><td>Your company name from CompanySettings</td></tr>
-                        <tr><td><code>{{invoice_url}}</code></td><td>Direct link to the invoice in the client portal</td></tr>
-                        <tr><td><code>{{reference}}</code></td><td>The invoice reference — empty string when not set</td></tr>
+                        <tr><td><code>{{invoice_number}}</code></td><td>Invoice number</td><td>Invoice, reminders</td></tr>
+                        <tr><td><code>{{invoice_date}}</code></td><td>Invoice date</td><td>Invoice, reminders</td></tr>
+                        <tr><td><code>{{amount}}</code></td><td>Invoice total (currency + amount); on a receipt, the amount received</td><td>All</td></tr>
+                        <tr><td><code>{{amount_due}}</code> / <code>{{amount_outstanding}}</code></td><td>Balance still owed (partial-payment aware)</td><td>Invoice, reminders</td></tr>
+                        <tr><td><code>{{due_date}}</code></td><td>Payment due date</td><td>Invoice, reminders</td></tr>
+                        <tr><td><code>{{invoice_url}}</code></td><td>Link to the invoice in the client portal</td><td>Invoice, reminders</td></tr>
+                        <tr><td><code>{{allocated}}</code></td><td>Part of the payment applied to invoices</td><td>Receipt</td></tr>
+                        <tr><td><code>{{credit}}</code></td><td>Part of the payment held as client credit (blank when none)</td><td>Receipt</td></tr>
+                        <tr><td><code>{{credit_message}}</code></td><td>Sentence about the credit held (blank when none)</td><td>Receipt</td></tr>
+                        <tr><td><code>{{date}}</code></td><td>Payment date</td><td>Receipt</td></tr>
+                        <tr><td><code>{{invoices}}</code></td><td>Invoice numbers the payment was applied to</td><td>Receipt</td></tr>
+                        <tr><td><code>{{reference}}</code></td><td>Invoice or payment reference (blank if not set)</td><td>All</td></tr>
+                        <tr><td><code>{{first_name}}</code>, <code>{{client_name}}</code></td><td>Recipient's first name; client display name</td><td>All</td></tr>
+                        <tr><td><code>{{company_name}}</code>, <code>{{company_logo}}</code>, <code>{{company_logo_url}}</code></td><td>Company name and logo</td><td>All</td></tr>
                     </tbody>
                 </table>
 
@@ -79,10 +90,16 @@
                     <tbody>
                         <tr><td><code>billing_period_day</code></td><td>integer (1–28)</td><td><code>25</code></td></tr>
                         <tr><td><code>default_receivable_account_id</code></td><td>UUID or null</td><td>null</td></tr>
-                        <tr><td><code>default_bank_account_id</code></td><td>UUID or null</td><td>null</td></tr>
+                        <tr><td><code>default_contra_account_id</code></td><td>UUID or null (default bank account)</td><td>null</td></tr>
                         <tr><td><code>default_payment_term_id</code></td><td>UUID or null</td><td>null</td></tr>
                         <tr><td><code>tax_liability_account_id</code></td><td>UUID or null</td><td>null</td></tr>
-                        <tr><td><code>base_email_template_id</code></td><td>UUID or null (NettMail Unlayer template)</td><td>null</td></tr>
+                        <tr><td><code>invoice_email_template_id</code></td><td>UUID or null (NettMail template)</td><td>null</td></tr>
+                        <tr><td><code>payment_email_template_id</code></td><td>UUID or null (NettMail template)</td><td>null</td></tr>
+                        <tr><td><code>next_receipt_number</code></td><td>integer or null</td><td>null</td></tr>
+                        <tr><td><code>next_invoice_number</code></td><td>integer or null</td><td>null</td></tr>
+                        <tr><td><code>default_tax_rate</code></td><td>float (%)</td><td><code>15.0</code></td></tr>
+                        <tr><td><code>default_invoice_terms</code></td><td>string</td><td>(empty)</td></tr>
+                        <tr><td><code>default_invoice_footer</code></td><td>string</td><td>(empty)</td></tr>
                     </tbody>
                 </table>
             </article>

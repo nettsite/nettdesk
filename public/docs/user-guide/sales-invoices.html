@@ -23,20 +23,32 @@
                     <li>Click <strong>New Invoice</strong>.</li>
                     <li>Select the client. Their payment term and receivable account are filled in automatically from their client settings.</li>
                     <li>Set the invoice date. The due date is calculated automatically from the payment term.</li>
-                    <li>Add line items — each with a description, quantity, unit price, and VAT rate.</li>
-                    <li>The subtotal, VAT, and total update as you add lines.</li>
+                    <li>Add line items — each with a description, quantity, unit price, and VAT rate. A description can run over several lines (press Enter for a new line); the line breaks are kept on screen, on the PDF and in emails. Quantities and unit prices are kept to two decimal places.</li>
+                    <li>The subtotal, VAT, and total update as you add lines. A new line starts at the <strong>Default VAT Rate</strong> from <a href="settings.html">Billing settings</a>, but only if your company has a VAT number in General settings — without one, lines start with no VAT.</li>
                     <li>Add any notes or payment terms text you want to appear on the invoice.</li>
                     <li>Save.</li>
                 </ol>
 
                 <h2 id="sending-an-invoice">Sending an invoice</h2>
                 <p>Once the invoice is saved, click <strong>Send</strong> to email it to the client. NettDesk generates a PDF of the invoice and sends it using the email template you have set up in <a href="settings.html">Billing Settings</a>.</p>
-                <p>The invoice status changes to <strong>Sent</strong> once the email has been dispatched.</p>
+                <p>The invoice status changes to <strong>Sent</strong> once the email has been dispatched. If the client has held credit (see <a href="#client-credit">Client credit</a>), it is applied to the invoice at this point.</p>
+
+                <h2 id="sending-other-emails">Sending a reminder or another email</h2>
+                <p>To send an email outside the automatic reminder schedule, tick one or more invoices in the list and click <strong>Send email</strong>. Choose <strong>Initial Email</strong> (resend the original invoice email), one of the reminders, or <strong>Custom Email</strong> (write your own). You can edit the subject and wording before sending; the change applies to that send only and never alters the saved template. Draft and cancelled invoices, invoices with no recipient contact, and — for reminders — fully paid invoices are skipped, and the dialog tells you how many will go out. Reminders use the NettMail template and schedule set up in <a href="settings.html#billing-emails">Billing settings</a>.</p>
 
                 <h2 id="recording-a-payment">Recording a payment</h2>
-                <p>When a client pays, click <strong>Record Payment</strong> on the invoice. Enter the amount paid and the date. NettDesk records the payment, updates the balance due on the invoice, and posts it to the ledger as a payment against your bank/contra account. If the full amount has been received, the invoice status changes to <strong>Paid</strong>. Partial payments leave the status as <strong>Partially paid</strong>.</p>
+                <p>When a client pays, click <strong>Record Payment</strong> on the invoice. Enter the amount paid and the date. NettDesk records the payment, updates the balance due on the invoice, and posts it to the ledger as a payment against your bank/contra account. If the full amount has been received, the invoice status changes to <strong>Paid</strong>. Partial payments leave the status as <strong>Partially paid</strong>. If the client pays <em>more</em> than the balance, the payment is still accepted — see <a href="#client-credit">Client credit</a>.</p>
                 <p>A PDF receipt is generated and emailed to the client automatically as soon as the payment is recorded — there's nothing extra to set up beyond the receipt email template under <a href="settings.html">Settings &rsaquo; Email Templates</a>.</p>
                 <p>You don't have to open the invoice to record a payment — the <a href="payments.html"><strong>Payments</strong></a> page lets you pick a client and record one payment against one or more of their open invoices at once (useful when a single EFT settles several invoices together). Bank statement reconciliation is being reworked and should not currently be relied on as a way to record payments.</p>
+
+                <h2 id="client-credit">Client credit</h2>
+                <p>When a client overpays, NettDesk records the full amount received. The invoice takes only what it was owed and the excess is held as <strong>credit</strong> for that client. A payment recorded with no invoice selected on the <a href="payments.html">Payments</a> page, and the unused part of a credit note (for example one applied to an invoice that is already paid), are held as credit in the same way. The client's detail page shows the total under <strong>Credit Held</strong>.</p>
+                <ul>
+                    <li><strong>Applied automatically</strong> — the next time you send an invoice to that client, held credit (oldest first) is applied to it as a part payment, up to the invoice total. Any remainder carries forward to the next invoice.</li>
+                    <li><strong>Applied by hand</strong> — on an unpaid invoice, click <strong>Apply Credit</strong> to use the client's held credit against it now.</li>
+                    <li><strong>Refunded</strong> — click <strong>Refund Credit</strong> to pay some or all of it back (amount, date and an optional reference). The money leaves your default bank account.</li>
+                </ul>
+                <p>Credit is held per currency, and is not applied automatically to foreign-currency invoices. The payment receipt shows the invoice amount, what was outstanding, the amount allocated, the credit now held, and the remaining balance.</p>
 
                 <h2 id="invoice-statuses">Invoice statuses</h2>
                 <table>
@@ -53,8 +65,11 @@
                 <p>The invoice list has a <strong>Balance</strong> column showing what's still outstanding on each invoice, next to the invoice total. It's highlighted whenever there's a balance still owing.</p>
                 <p>Use the status tabs above the list to filter — including an <strong>Unpaid</strong> tab that shows every invoice not yet fully paid (both Sent and Partially Paid together), so you don't have to check two tabs separately to see everything still owing.</p>
 
-                <h2 id="correcting-an-invoice">Correcting a sent invoice</h2>
-                <p>Once an invoice has been sent, it can no longer be edited, and there's no "void" — a sent invoice stays on record exactly as it was issued, permanently. If it was created by mistake, overcharged, or needs to be cancelled, issue a <strong>credit note</strong> against it instead (see <a href="credit-notes.html">Credit Notes</a>): click <strong>Issue Credit Note</strong> on the invoice, which pre-fills a draft credit note ready to issue for a full or partial reversal. This keeps a clean, dated trail of what was originally charged and what was corrected, rather than rewriting history.</p>
+                <h2 id="amending-an-invoice">Amending a sent invoice</h2>
+                <p>If a sent invoice needs a change before the client has paid anything — a missed line, for instance — open it and click <strong>Amend</strong>. This is only offered on a <strong>Sent</strong> invoice with no payment and no credit note applied. The invoice goes back to <strong>Draft</strong> and drops out of the ledger while you add, edit or remove lines. Click <strong>Send</strong> when you are done: it keeps its original number, shows an <strong>Amended</strong> date on screen and on the PDF, is posted again with the new figures, and the client is emailed with the subject prefixed <em>Amended:</em>.</p>
+
+                <h2 id="correcting-an-invoice">Correcting a sent invoice that has been paid or credited</h2>
+                <p>Once money or a credit note has been applied to an invoice it can no longer be amended, and there's no "void" — it stays on record exactly as it was issued. If it was created by mistake, overcharged, or needs to be cancelled, issue a <strong>credit note</strong> against it instead (see <a href="credit-notes.html">Credit Notes</a>): click <strong>Issue Credit Note</strong> on the invoice, which pre-fills a draft credit note ready to issue for a full or partial reversal. This keeps a clean, dated trail of what was originally charged and what was corrected, rather than rewriting history.</p>
 
                 <h2 id="pdf-invoices">PDF invoices</h2>
                 <p>NettDesk generates a PDF version of the invoice automatically when you send it. The PDF includes your company name, address, tax number, and logo from your company settings, along with the client's billing address, all line items, VAT breakdown, and total. See <a href="settings.html">Settings</a> to set up your company details and logo.</p>

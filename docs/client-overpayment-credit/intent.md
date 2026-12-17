@@ -1,6 +1,6 @@
 # Client Overpayment Credit
 
-**Status:** draft
+**Status:** implemented (2026-12-09)
 
 ## Problem
 When a client pays more than an invoice's outstanding balance, the system rejects the payment ("Payment of X exceeds the balance due of Y", `DocumentService::recordPayment()`). Nothing can hold the excess, so the user has to handle it outside the system. There is no record of the full amount received, no receipt for it, and no way for the client to use the surplus against their next invoice.
@@ -41,5 +41,5 @@ Success criteria:
 ## Open questions
 Decided: the credit stays in the client's AR account (the payment document is for the full amount received, so AR is already credited and no new postings are needed). "Next invoice" means the next one sent. A paid or part-paid invoice cannot be cancelled, so there is no allocation reversal to handle.
 
-- Should the credit show on the invoice PDF, the client detail page, or both?
-- How does a refund post to the ledger (the outbound payment branch of the `postings` view is payable-side)?
+- ~~Should the credit show on the invoice PDF, the client detail page, or both?~~ Resolved: the client detail page shows **Credit Held**, and the receipt shows the allocated and held amounts. The invoice PDF does not show it.
+- ~~How does a refund post to the ledger?~~ Resolved: one outbound payment document per source payment, debiting the client's AR account; the existing outbound branch of the `postings` view handles it unchanged (`BillingService::refundClientCredit()`).

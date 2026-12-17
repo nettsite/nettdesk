@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="public/logo.svg" alt="Merlin" width="196" height="56">
+  <img src="public/logo.svg" alt="NettDesk" width="196" height="56">
 </p>
 
 <p align="center">
-  <a href="https://github.com/nettsite/merlin/actions/workflows/tests.yml"><img src="https://github.com/nettsite/merlin/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/nettsite/nettdesk/actions/workflows/tests.yml"><img src="https://github.com/nettsite/nettdesk/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
 </p>
 
 <br>
 
-Merlin is a business management app for small businesses, built around a double-entry general ledger. It handles client billing (clients, sales invoices, quotes, credit notes, recurring invoices, payment terms, payment recording) and supplier expenses (suppliers, purchase invoices, posting rules) side by side on the same chart of accounts, with bank statement import/reconciliation and full financial reporting (income statement, trial balance, balance sheet) on top. On the expense side, an LLM pipeline reads supplier invoices — PDFs, DOCX, XLSX, CSV — extracts line items, suggests GL account codes, and applies confidence-based auto-posting rules so routine invoices never need human review. It also includes transactional and campaign email via NettMail.
+NettDesk is a business management app for small businesses, built around a double-entry general ledger. It handles client billing (clients, sales invoices, quotes, credit notes, recurring invoices, payment terms, payment recording with overpayment credit, amending sent invoices, reminder emails) and supplier expenses (suppliers, purchase invoices, posting rules) side by side on the same chart of accounts, with bank statement import/reconciliation and full financial reporting (income statement, trial balance, balance sheet) on top. On the expense side, an LLM pipeline reads supplier invoices — PDFs, DOCX, XLSX, CSV — extracts line items, suggests GL account codes, and applies confidence-based auto-posting rules so routine invoices never need human review. It also includes transactional and campaign email via NettMail.
 
 ## Stack
 
@@ -28,8 +28,8 @@ Merlin is a business management app for small businesses, built around a double-
 ## Local setup
 
 ```bash
-git clone https://github.com/nettsite/merlin.git
-cd merlin
+git clone https://github.com/nettsite/nettdesk.git
+cd nettdesk
 composer run setup      # install, .env, key:generate, migrate, npm install + build
 ```
 

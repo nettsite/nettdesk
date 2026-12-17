@@ -15,7 +15,7 @@
         <main id="docs-content">
             <article>
                 <h1>Settings</h1>
-                <p>All settings are on a single page at <strong>Settings</strong> in the navigation (<code>/settings</code>). Switch between sections using the tabs at the top: <strong>General</strong>, <strong>Purchasing</strong>, <strong>Billing</strong>, <strong>Roles</strong>, and <strong>Email Templates</strong>.</p>
+                <p>All settings are on a single page at <strong>Settings</strong> in the navigation (<code>/settings</code>). Switch between sections using the tabs at the top: <strong>General</strong>, <strong>Accounting</strong>, <strong>Billing</strong> and <strong>Roles</strong>. Purchasing settings have their own page, <strong>Settings</strong> under the Expenses menu.</p>
 
                 <h2 id="general-settings">General settings</h2>
                 <p>The General tab covers your company details, currency, and financial year.</p>
@@ -26,11 +26,11 @@
                 <h3 id="currency">Currency and number format</h3>
                 <p>Set your home currency (for example, ZAR for South African Rand, USD for US dollars) and your number format locale. NettDesk uses this to format all money amounts throughout the application. Foreign-currency invoices are converted to your home currency using daily exchange rates.</p>
 
-                <h3 id="financial-year">Financial year</h3>
+                <h3 id="financial-year">Financial year (Accounting tab)</h3>
                 <p>Set the month your financial year starts. This is used as the default date range for all reports. For example, if your financial year runs from March to February, set this to March.</p>
 
                 <h2 id="purchasing-settings">Purchasing settings</h2>
-                <p>The Purchasing tab controls how supplier invoices are processed.</p>
+                <p>The Purchasing settings page controls how supplier invoices are processed.</p>
 
                 <h3 id="tax-label-and-rate">Tax label and rate</h3>
                 <p>Set the name for your tax (VAT, GST, etc.) and the default rate as a percentage. This is applied to new invoice lines automatically. For South African VAT, use "VAT" and 15. For Australian GST, use "GST" and 10.</p>
@@ -68,28 +68,23 @@
                 <h3 id="default-payment-term">Default payment term</h3>
                 <p>Applied to new sales invoices when neither the client nor the invoice has a specific payment term set.</p>
 
-                <h3 id="base-email-template">Base email template</h3>
-                <p>An optional NettMail/Unlayer branded wrapper applied to all billing emails (invoices and reminders). Create the wrapper template in <strong>Emails &rsaquo; Templates</strong>, place <code>[email_body]</code> where the message content should appear, then select it here. Leave unset to send plain-text body emails without a branded wrapper.</p>
+                <h3 id="default-vat-rate">Default VAT rate</h3>
+                <p>The rate pre-filled on new lines of sales invoices, quotes, credit notes and recurring invoice templates. It is only used when your company has a Tax / VAT number in General settings; without one, new lines start with no VAT.</p>
 
-                <h2 id="email-templates">Email templates</h2>
-                <p>The Email Templates tab is where you author the subject and body of billing emails. Each template has a type:</p>
+                <h3 id="numbering">Numbering</h3>
+                <p><strong>Next Invoice Number</strong> and <strong>Next Receipt Number</strong> set the number the next invoice or payment will receive. Leave them blank to keep counting from the highest existing number; they advance on their own, so you only set them to jump the sequence forward.</p>
+
+                <h3 id="invoice-document">Invoice document</h3>
+                <p><strong>Default Invoice Terms</strong> and <strong>Default Invoice Footer</strong> are printed on invoices that have no terms or footer of their own. Banking details come from General settings.</p>
+
+                <h2 id="billing-emails">Billing emails</h2>
+                <p>The <strong>Email</strong> section of the Billing tab chooses which NettMail template is used for each billing email. NettMail is where the subject and body are written (create and edit them under <strong>Emails &rsaquo; Templates</strong>), so there is a single place to change what an email says.</p>
                 <ul>
-                    <li><strong>New invoice</strong> (type: invoice) — sent when you click Send Invoice on a sales invoice. There should be exactly one invoice template.</li>
-                    <li><strong>Reminders</strong> (type: reminder) — sent automatically by the scheduler. Each reminder has an <strong>Offset Days</strong> value: negative means that many business days <em>before</em> the due date; positive means that many business days <em>after</em> (overdue). Create as many reminders as you need.</li>
-                    <li><strong>Payment receipt</strong> (type: receipt) — sent automatically, with a PDF receipt attached, every time a payment is recorded against an invoice. There should be exactly one receipt template; it has no Offset Days setting, since it isn't tied to the due date.</li>
+                    <li><strong>Invoice Email</strong> — sent when you send or resend a sales invoice. If none is chosen, a built-in invoice email is used.</li>
+                    <li><strong>Payment Email</strong> — the payment receipt, sent with a PDF receipt every time a payment is recorded.</li>
+                    <li><strong>Reminders</strong> (Early Reminder, First Reminder, Second Reminder, Final Notice) — each has its own NettMail template, an <strong>Offset</strong> and an <strong>Enabled</strong> switch. A negative offset sends that many business days <em>before</em> the due date; a positive one sends that many business days <em>after</em> (overdue). Enabled reminders are sent automatically by the scheduler; a reminder switched off is skipped by the scheduler but can still be sent by hand with <strong>Send email</strong> on the sales invoice list.</li>
                 </ul>
-                <p>Templates are edited using a rich-text editor. Click any variable chip to insert it at the cursor. Available variables:</p>
-                <ul>
-                    <li><code>{{invoice_number}}</code> — invoice reference (e.g. INV-2026-00042)</li>
-                    <li><code>{{amount}}</code> — invoice total including currency symbol</li>
-                    <li><code>{{amount_outstanding}}</code> — balance still owed (reflects partial payments)</li>
-                    <li><code>{{due_date}}</code> — payment due date</li>
-                    <li><code>{{client_name}}</code> — client display name</li>
-                    <li><code>{{company_name}}</code> — your company name</li>
-                    <li><code>{{invoice_url}}</code> — link to the invoice in the client portal</li>
-                    <li><code>{{reference}}</code> — the invoice reference (blank if not set)</li>
-                </ul>
-                <p>Toggle <strong>Enabled</strong> off to suspend a template without deleting it. A disabled reminder will not be sent; a disabled invoice template means Send Invoice will fail with a configuration error.</p>
+                <p>The template editor lists every merge tag you can use. For invoices and reminders: <code>{{first_name}}</code>, <code>{{client_name}}</code>, <code>{{invoice_number}}</code>, <code>{{invoice_date}}</code>, <code>{{amount}}</code>, <code>{{amount_due}}</code> / <code>{{amount_outstanding}}</code> (balance still owed), <code>{{due_date}}</code>, <code>{{invoice_url}}</code> (link in the client portal), <code>{{reference}}</code>, <code>{{company_name}}</code>, <code>{{company_logo}}</code> and <code>{{company_logo_url}}</code>. For the payment receipt: <code>{{amount}}</code> (amount received), <code>{{allocated}}</code>, <code>{{credit}}</code>, <code>{{credit_message}}</code> (a sentence about any credit held, blank when none), <code>{{date}}</code>, <code>{{invoices}}</code>, <code>{{reference}}</code>, plus the client and company tags.</p>
             </article>
         </main>
 

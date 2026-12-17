@@ -1,6 +1,6 @@
 # Manual invoice reminder emails + template system cleanup
 
-**Status:** draft
+**Status:** implemented (2026-11-26)
 
 ## Problem
 
@@ -11,7 +11,7 @@ Today, selecting an invoice in the sales invoices table only offers "Cancel invo
 Separately, the email template setup is confusing:
 
 - **NettMail templates** (`nettmail_templates`, full drag-and-drop branded editor) can optionally be set per purpose (base/invoice/payment) in Billing Settings.
-- **BillingEmailTemplate** (Merlin's own simple subject/body rows) is the fallback content, and also the *only* place reminder cadence (`offset_days` per reminder type) lives.
+- **BillingEmailTemplate** (NettDesk's own simple subject/body rows) is the fallback content, and also the *only* place reminder cadence (`offset_days` per reminder type) lives.
 - Reminders currently bypass the NettMail override entirely — `SendReminders` always renders from `BillingEmailTemplate`, so a NettMail template chosen in settings has no effect on reminder emails, unlike invoice/receipt emails.
 
 This split (which system supplies content, which one wins, why reminders behave differently) is not clear from the UI, and isn't clear to the person building it either.

@@ -22,14 +22,14 @@
                     <li>Go to <strong>Billing &rsaquo; Payments</strong>.</li>
                     <li>Click <strong>New Payment</strong>.</li>
                     <li>Select the client. Their open invoices (anything sent or partially paid, with a balance still owing) appear below, each pre-filled with its full outstanding balance.</li>
-                    <li>Tick each invoice this payment should cover, and adjust the amount for any invoice it doesn't fully settle.</li>
+                    <li>Tick each invoice this payment should cover, and adjust the amount for any invoice it doesn't fully settle. If the client paid more than the invoices add up to, enter the full <strong>amount received</strong>; the excess is held as credit for the client. With no invoice ticked, the whole amount is held as credit.</li>
                     <li>Enter the date and, if you have one, a reference such as a bank transaction ID.</li>
                     <li>Click <strong>Record Payment</strong>.</li>
                 </ol>
                 <p>This records the same kind of payment as clicking <strong>Record Payment</strong> on a single invoice (see <a href="sales-invoices.html#recording-a-payment">Sales Invoices</a>) — the only difference is that here you can cover several invoices with one payment in one step.</p>
 
                 <h2 id="receipts">Receipts</h2>
-                <p>A PDF receipt is generated and emailed to the client automatically as soon as the payment is recorded. From the Payments list you can also <strong>View</strong> a payment's receipt at any time, or <strong>Send</strong>/<strong>Resend</strong> it if the client needs another copy.</p>
+                <p>A PDF receipt is generated and emailed to the client automatically as soon as the payment is recorded. It shows the full amount received, how much was applied to each invoice (invoice amount, outstanding before, allocated and balance), and any credit now held. See <a href="sales-invoices.html#client-credit">Client credit</a> for how held credit is applied or refunded. From the Payments list you can also <strong>View</strong> a payment's receipt at any time, or <strong>Send</strong>/<strong>Resend</strong> it if the client needs another copy.</p>
 
                 <h2 id="permissions">Permissions</h2>
                 <p>You need the <code>can-record-payments</code> permission to record a payment, and <code>can-send-sales-invoices</code> to send or resend a receipt. Ask your administrator if either action isn't available to you.</p>

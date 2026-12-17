@@ -35,14 +35,13 @@
                 </table>
 
                 <h2 id="editing-settings">Editing settings</h2>
-                <p>All in-app settings are on a single page at <code>/settings</code> with five tabs. The old per-section URLs (<code>/settings/general</code>, <code>/settings/purchasing</code>, <code>/settings/billing</code>) redirect to the corresponding tab and are preserved for backwards compatibility.</p>
+                <p>All in-app settings are on a single page at <code>/settings</code> with four tabs: General, Accounting, Billing and Roles. <code>/settings/general</code> and <code>/settings/billing</code> redirect to the corresponding tab. Purchasing settings are a separate page at <code>/settings/purchasing</code> (reached from the Expenses menu), not a tab.</p>
                 <ul>
                     <li><strong><a href="general-settings.html">General</a></strong> — company details, currency and locale</li>
-                    <li><strong><a href="purchasing-settings.html">Purchasing</a></strong> — tax rate and label, default payable account, confidence thresholds, and matching tolerances</li>
+                    <li><strong><a href="purchasing-settings.html">Purchasing</a></strong> (separate page) — tax rate and label, default payable account, confidence thresholds, and matching tolerances</li>
                     <li><strong>Accounting</strong> — financial year start month (controls report date ranges and <code>FinancialYearService</code>)</li>
-                    <li><strong><a href="billing-settings.html">Billing</a></strong> — default GL accounts, billing period day, default payment term, and base email wrapper template</li>
+                    <li><strong><a href="billing-settings.html">Billing</a></strong> — default GL accounts, billing period day, default payment term, default VAT rate, numbering, invoice terms/footer, and the NettMail template for each billing email (invoice, receipt, reminders with offset and enabled)</li>
                     <li><strong>Roles</strong> — embeds the roles management page inline</li>
-                    <li><strong>Email Templates</strong> — manage <code>BillingEmailTemplate</code> records (invoice and reminder templates) using the built-in Quill editor; see <a href="billing-settings.html">Billing Settings</a></li>
                 </ul>
 
                 <h2 id="settings-reference">Settings reference</h2>
@@ -78,10 +77,16 @@
                         <tr><td colspan="4"><em>Billing</em></td></tr>
                         <tr><td><code>billing_period_day</code></td><td>integer (1–28)</td><td><code>25</code></td><td>Billing</td></tr>
                         <tr><td><code>default_receivable_account_id</code></td><td>UUID or null</td><td>null</td><td>Billing</td></tr>
-                        <tr><td><code>default_bank_account_id</code></td><td>UUID or null</td><td>null</td><td>Billing</td></tr>
+                        <tr><td><code>default_contra_account_id</code></td><td>UUID or null</td><td>null</td><td>Billing</td></tr>
                         <tr><td><code>default_payment_term_id</code></td><td>UUID or null</td><td>null</td><td>Billing</td></tr>
                         <tr><td><code>tax_liability_account_id</code></td><td>UUID or null</td><td>null</td><td>Billing</td></tr>
-                        <tr><td><code>base_email_template_id</code></td><td>UUID or null (NettMail template)</td><td>null</td><td>Billing</td></tr>
+                        <tr><td><code>invoice_email_template_id</code></td><td>UUID or null (NettMail template)</td><td>null</td><td>Billing</td></tr>
+                        <tr><td><code>payment_email_template_id</code></td><td>UUID or null (NettMail template)</td><td>null</td><td>Billing</td></tr>
+                        <tr><td><code>next_invoice_number</code></td><td>integer or null</td><td>null</td><td>Billing</td></tr>
+                        <tr><td><code>next_receipt_number</code></td><td>integer or null</td><td>null</td><td>Billing</td></tr>
+                        <tr><td><code>default_tax_rate</code></td><td>float (%)</td><td><code>15.0</code></td><td>Billing</td></tr>
+                        <tr><td><code>default_invoice_terms</code></td><td>string</td><td>(empty)</td><td>Billing</td></tr>
+                        <tr><td><code>default_invoice_footer</code></td><td>string</td><td>(empty)</td><td>Billing</td></tr>
                     </tbody>
                 </table>
             </article>

@@ -95,7 +95,7 @@ Routes use `Route::livewire()` unless marked *view*. Any test that renders a vie
 | `/reports/expenses-by-account` | `reports/expenses-by-account.blade.php` | Read-only; document-based, same reason as income-by-account |
 | `/reports/expenses-by-supplier` | `reports/expenses-by-supplier.blade.php` | Read-only; document-based, same reason as income-by-client |
 | `/reports/llm-performance` | `reports/llm-performance.blade.php` | Read-only |
-| `/settings` | `settings/index.blade.php` | Multi-tab: General / Accounting / Billing / Roles / Email Templates. `/settings/general`, `/settings/billing` are `Route::redirect` shims to `/settings?tab=...`. Purchasing settings moved out to `/settings/purchasing` (see above) |
+| `/settings` | `settings/index.blade.php` | Multi-tab: General / Accounting / Billing / Roles. The Billing tab holds the default VAT rate, numbering, invoice terms/footer and a NettMail template picker per billing email (invoice, receipt, each reminder with offset/enabled). `/settings/general`, `/settings/billing` are `Route::redirect` shims to `/settings?tab=...`. Purchasing settings moved out to `/settings/purchasing` (see above) |
 | `/portal/login` | `portal/auth/login.blade.php` | Guest-only, `auth:portal` guard |
 | `/portal/set-password/{token}` | `portal/auth/set-password.blade.php` | Invite accept / set password |
 | `/documents/media/{media}` | — | Controller (`DocumentMediaController`), not Livewire. Streams private-disk document files behind `Gate::authorize` — never link `getUrl()` directly, see [[project_media_private_disk]] |
